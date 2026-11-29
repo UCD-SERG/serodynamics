@@ -19,7 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The heavy tests compare exact draws saved with JAGS 4.
+      # Drop the JAGS 4 setup and CRAN Archive pins below once the exact-draw
+      # snapshots have been regenerated and verified on JAGS 5.
       - name: Install JAGS 4 for numerical snapshots
         run: |
           sudo apt-get update

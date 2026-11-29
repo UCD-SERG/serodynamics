@@ -13,6 +13,7 @@ runs:
         cd "$work_dir"
         curl -fLSs --retry 3 --retry-connrefused -o jags.tar.gz \
           https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Source/JAGS-5.0.2.tar.gz
+        printf '%s  %s\n' '80143e23fc6feca01d4cce440fd8f6aa865a03333ed36baf9e0ce30a8f9e3aea' 'jags.tar.gz' | sha256sum -c -
         tar -xzf jags.tar.gz
         cd JAGS-5.0.2
         ./configure --prefix=/usr/local
@@ -28,6 +29,7 @@ runs:
         pkg_path="$RUNNER_TEMP/JAGS-5.0.2.pkg"
         curl -fLSs --retry 3 --retry-connrefused -o "$pkg_path" \
           https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/macOS/JAGS-5.0.2-universal.pkg
+        printf '%s  %s\n' '93114f61d51ad4baae0699a2e6d55afb86c68c5ff0f1a75650884ee609758012' "$pkg_path" | shasum -a 256 -c -
         sudo installer -pkg "$pkg_path" -target /
         echo "PKG_CONFIG_PATH=/opt/jags/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
 
@@ -38,5 +40,8 @@ runs:
         $installer = Join-Path $env:RUNNER_TEMP 'JAGS-5.0.2.exe'
         curl.exe -fLSs --retry 3 --retry-connrefused -o $installer https://downloads.sourceforge.net/project/mcmc-jags/JAGS/5.x/Windows/Rtools45/JAGS-5.0.2.exe
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $expectedHash = '5d95d3063d81a754031a05a03dab97d56b7ec553c03f0993f3be3ea7830d825f'
+        $actualHash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash
+        if ($actualHash -ne $expectedHash) { throw "SHA-256 mismatch for $installer" }
         $process = Start-Process -FilePath $installer -ArgumentList '/S' -Wait -PassThru
         if ($process.ExitCode -ne 0) { exit $process.ExitCode }

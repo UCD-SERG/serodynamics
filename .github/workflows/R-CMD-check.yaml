@@ -45,6 +45,7 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: test, check
       
+      # Ubuntu runners ship JAGS 4, so we build JAGS 5. macOS has a JAGS 5 installer, but its rjags binary may still target JAGS 4.
       - name: Install a JAGS 5-compatible rjags on macOS
         if: runner.os == 'macOS'
         run: |
