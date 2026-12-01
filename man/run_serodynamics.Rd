@@ -77,44 +77,21 @@ is \code{FALSE} (all \code{prec.logy} rows share \code{Parameter = "prec.logy"};
   \describe{
     \item{\code{max_antigens}}{An \link{integer} specifying how many
 antigen-isotypes (biomarkers) will be modeled.}
-    \item{\code{mu_hyp_param}}{A \link{numeric} \link{vector} of 5 values representing the prior
-mean for the population level parameters
-parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long
-specified by the user, representing the following parameters:
-\itemize{
-\item y0 = baseline antibody concentration
-\item y1 = peak antibody concentration
-\item t1 = time to peak
-\item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
-parameter needs to be specified).
-When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
-used.
-}}
-    \item{\code{prec_hyp_param}}{A \link{numeric} \link{vector} of 5 values corresponding to
-hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-representing prior covariance of uncertainty around \code{mu_hyp_param}.
-Will be 5 values long corresponding to the 5 estimated parameters
-(4 values when \code{decay_type = "exponential"}).}
-    \item{\code{omega_param}}{A \link{numeric} \link{vector} of 5 values corresponding to the
-diagonal entries representing the Wishart hyperprior
-distributions of \code{prec_hyp_param}, describing how much we expect parameters
-to vary between individuals.
-Will be 5 values long corresponding to the 5 estimated parameters
-(4 values when \code{decay_type = "exponential"}).}
-    \item{\code{wishdf_param}}{An \link{integer} \link{vector} of 1 value specifying the degrees
-of freedom for the Wishart hyperprior distribution of \code{prec_hyp_param}.
-Must be 1 value long.
-\itemize{
-\item The value of \code{wishdf_param} controls how informative the Wishart prior
-is. Higher values lead to tighter priors on individual variation.
-Lower values (e.g., 5–10) make the prior more weakly informative,
-which can help improve convergence if the model is over-regularized.
-}}
-    \item{\code{prec_logy_hyp_param}}{A \link{numeric} \link{vector} of 2 values corresponding to
-hyperprior diagonal entries on the log-scale for the precision matrix
-(i.e. inverse variance) representing prior beliefs of individual variation.
-Must be 2 values long.}
+    \item{\code{mu_hyp_param}}{A numeric vector of prior means for the population-level
+location parameters, in order \code{log(y0)}, \code{log(y1 - y0)}, \code{log(t1)},
+\code{log(alpha)}, and \code{log(r - 1)} when the model estimates a shape parameter.}
+    \item{\code{prec_hyp_param}}{A numeric vector of diagonal entries of the prior
+precision matrix for the population-level location parameters,
+in the same order as \code{mu_hyp_param}.}
+    \item{\code{omega_param}}{A numeric vector of diagonal entries of the inverse
+scale matrix for the Wishart prior on between-individual precision,
+in the same order as \code{mu_hyp_param}.}
+    \item{\code{wishdf_param}}{A single integer specifying the degrees of freedom
+of the Wishart prior on between-individual precision.
+At a fixed scale matrix, greater degrees of freedom concentrate individual
+parameters more tightly around the population mean.}
+    \item{\code{prec_logy_hyp_param}}{A numeric vector of length two giving the shape
+and rate of the gamma prior on observation precision on the log scale.}
   }}
 }
 \value{

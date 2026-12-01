@@ -6,29 +6,14 @@
 #' @return Data frame of individual-level biological parameters.
 #' @keywords internal
 draw_prior_predictive <- function(pr, n = 10000) {
-  
-  stopifnot(length(n) == 1, is.finite(n),
-            n >= 1, n == as.integer(n))
-  
-  n_params <- 5L
-  
+  n_params <- pr$n_params
+
   # Extract prepared prior parameters
   mu_hyp <- as.numeric(pr$mu.hyp[1, ])
   prec_hyp <- pr$prec.hyp[1, , ]
   omega <- pr$omega[1, , ]
   wishdf <- as.numeric(pr$wishdf)
   prec_logy_hyp <- as.numeric(pr$prec.logy.hyp[1, ])
-  
-  # Validate dimensions
-  stopifnot(
-    length(mu_hyp) == n_params,
-    identical(dim(prec_hyp), c(5L, 5L)),
-    identical(dim(omega), c(5L, 5L)),
-    length(wishdf) == 1,
-    wishdf > n_params - 1,
-    length(prec_logy_hyp) == 2,
-    all(prec_logy_hyp > 0)
-  )
   
   # Precision to covariance
   mu_cov <- solve(prec_hyp)

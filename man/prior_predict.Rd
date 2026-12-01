@@ -15,6 +15,26 @@ prior_predict(
 )
 }
 \arguments{
+\item{...}{
+  Arguments passed on to \code{\link{prep_priors}}
+  \describe{
+    \item{\code{mu_hyp_param}}{A numeric vector of prior means for the population-level
+location parameters, in order \code{log(y0)}, \code{log(y1 - y0)}, \code{log(t1)},
+\code{log(alpha)}, and \code{log(r - 1)} when the model estimates a shape parameter.}
+    \item{\code{prec_hyp_param}}{A numeric vector of diagonal entries of the prior
+precision matrix for the population-level location parameters,
+in the same order as \code{mu_hyp_param}.}
+    \item{\code{omega_param}}{A numeric vector of diagonal entries of the inverse
+scale matrix for the Wishart prior on between-individual precision,
+in the same order as \code{mu_hyp_param}.}
+    \item{\code{wishdf_param}}{A single integer specifying the degrees of freedom
+of the Wishart prior on between-individual precision.
+At a fixed scale matrix, greater degrees of freedom concentrate individual
+parameters more tightly around the population mean.}
+    \item{\code{prec_logy_hyp_param}}{A numeric vector of length two giving the shape
+and rate of the gamma prior on observation precision on the log scale.}
+  }}
+
 \item{n}{Number of prior draws. Default is 1000.}
 
 \item{type}{Character string specifying the output visualization.
@@ -37,30 +57,6 @@ Default is \code{FALSE}.}
 adding independent Normal observation error on the log
 antibody scale. If \code{FALSE} (default), plot the latent
 antibody trajectories without observation error.}
-
-\item{mu_hyp_param}{A \link{numeric} \link{vector} of 5 values representing the prior
-mean for the population level parameters
-parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long
-specified by the user, representing the following parameters:
-\itemize{
-\item y0 = baseline antibody concentration
-\item y1 = peak antibody concentration
-\item t1 = time to peak
-\item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
-parameter needs to be specified).
-}}
-
-\item{prec_hyp_param}{A \link{numeric} \link{vector} of 5 values corresponding to
-hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-representing prior covariance of uncertainty around \code{mu_hyp_param}.
-Will be 5 values long corresponding to the 5 estimated parameters}
-
-\item{omega_param}{A \link{numeric} \link{vector} of 5 values corresponding to the
-diagonal entries representing the Wishart hyperprior
-distributions of \code{prec_hyp_param}, describing how much we expect parameters
-to vary between individuals.
-Will be 5 values long corresponding to the 5 estimated parameters}
 }
 \value{
 An object of class \code{"serodynamics_prior_predict"} containing the
@@ -72,26 +68,26 @@ are stored in the \code{"prior_summary"} attribute and can be retrieved with
 \description{
 Creates prior predictive plots for a specified prior distribution before
 fitting a power-law decay model to observed data.
+Prior preparation uses \code{decay_type = "power"} and \code{max_antigens = 1},
+so supply five values each for \code{mu_hyp_param}, \code{prec_hyp_param},
+and \code{omega_param}.
 The function generates draws from the hierarchical prior distribution and
 propagates these draws through the model to obtain distributions of the
 predictive-level parameters. The resulting plots can be used to assess
 whether the specified priors imply biologically or scientifically plausible
 parameter values and model trajectories.
 
-Prior draws are generated hierarchically. At the highest level,
-hyperparameters define the distribution of the latent model parameters on
-the log scale. Specifically, \code{mu_hyp} describes the prior distribution
-governing the location \code{log(mean)} of each latent parameter, while
-\code{prec_hyp} describes the prior distribution governing its precision.
-Draws from these distributions determine the corresponding parameter-level
-distribution, from which the latent parameter vector \eqn{\mathrm{par}} is
-sampled.
+The population means on the transformed scale are drawn using
+\code{mu_hyp_param} and \code{prec_hyp_param}.
+The between-individual precision is drawn from the Wishart prior
+specified by \code{omega_param} and \code{wishdf_param}.
+The latent parameter vector \eqn{\mathrm{par}} is then drawn
+from the corresponding multivariate normal distribution.
 
 The hierarchy can be summarized as:
 
 \deqn{
-\mu_{\mathrm{par}} \rightarrow
-\mathrm{prec}_{\mathrm{par}} \rightarrow
+(\mu_{\mathrm{par}}, \mathrm{prec}_{\mathrm{par}}) \rightarrow
 \mathrm{par} \rightarrow
 (y_0, y_1, t_1, \alpha, r)
 }

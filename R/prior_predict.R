@@ -1,27 +1,27 @@
 #' @title Create Prior Predictive Plot
 #' @description
 #' Creates prior predictive plots for a specified prior distribution before 
-#' fitting a power-law decay model to observed data. 
+#' fitting a power-law decay model to observed data.
+#' Prior preparation uses `decay_type = "power"` and `max_antigens = 1`,
+#' so supply five values each for `mu_hyp_param`, `prec_hyp_param`,
+#' and `omega_param`.
 #' The function generates draws from the hierarchical prior distribution and
 #' propagates these draws through the model to obtain distributions of the
 #' predictive-level parameters. The resulting plots can be used to assess
 #' whether the specified priors imply biologically or scientifically plausible
 #' parameter values and model trajectories.
 #' 
-#' Prior draws are generated hierarchically. At the highest level,
-#' hyperparameters define the distribution of the latent model parameters on 
-#' the log scale. Specifically, `mu_hyp` describes the prior distribution 
-#' governing the location `log(mean)` of each latent parameter, while 
-#' `prec_hyp` describes the prior distribution governing its precision. 
-#' Draws from these distributions determine the corresponding parameter-level 
-#' distribution, from which the latent parameter vector \eqn{\mathrm{par}} is 
-#' sampled.
+#' The population means on the transformed scale are drawn using
+#' `mu_hyp_param` and `prec_hyp_param`.
+#' The between-individual precision is drawn from the Wishart prior
+#' specified by `omega_param` and `wishdf_param`.
+#' The latent parameter vector \eqn{\mathrm{par}} is then drawn
+#' from the corresponding multivariate normal distribution.
 #'
 #' The hierarchy can be summarized as:
 #'
 #' \deqn{
-#' \mu_{\mathrm{par}} \rightarrow
-#' \mathrm{prec}_{\mathrm{par}} \rightarrow
+#' (\mu_{\mathrm{par}}, \mathrm{prec}_{\mathrm{par}}) \rightarrow
 #' \mathrm{par} \rightarrow
 #' (y_0, y_1, t_1, \alpha, r)
 #' }
@@ -60,26 +60,7 @@
 #' Trajectory plots show how uncertainty in the prior distributions 
 #' affect the model's predicted seroresponse.
 #' 
-#' @param mu_hyp_param A [numeric] [vector] of 5 values representing the prior
-#' mean for the population level parameters
-#' parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long 
-#' specified by the user, representing the following parameters:
-#'    - y0 = baseline antibody concentration
-#'    - y1 = peak antibody concentration
-#'    - t1 = time to peak
-#'    - alpha = decay rate 
-#'    - r = shape parameter (If running `decay_type == "exponential"` no shape
-#'    parameter needs to be specified).
-#' @param prec_hyp_param A [numeric] [vector] of 5 values corresponding to
-#' hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-#' representing prior covariance of uncertainty around `mu_hyp_param`.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
-#' @param omega_param A [numeric] [vector] of 5 values corresponding to the
-#' diagonal entries representing the Wishart hyperprior
-#' distributions of `prec_hyp_param`, describing how much we expect parameters
-#' to vary between individuals.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
-#' @inheritParams prep_priors wishdf_param prec_logy_hyp_param
+#' @inheritDotParams prep_priors -max_antigens -decay_type
 #' @param noise Logical. If `TRUE`, simulate observations by
 #'   adding independent Normal observation error on the log
 #'   antibody scale. If `FALSE` (default), plot the latent
@@ -116,21 +97,8 @@ prior_predict <- function(
   
   type <- match.arg(type)
   
-  n_params <- 5L
-  ## ---------------------------------------------------------
-  ## Validate inputs
-  ## ---------------------------------------------------------
-  # Use the same prior preparation as model fitting.
   pr <- prep_priors(max_antigens = 1, decay_type = "power", ...)
-  mu_hyp <- pr$mu.hyp[1, ]
-  prec_hyp <- pr$prec.hyp[1, , ]
-  omega <- pr$omega[1, , ]
-  wishdf <- pr$wishdf
-  prec_logy_hyp <- pr$prec.logy.hyp[1, ]
-  validate_prior_predict_inputs(mu_hyp = mu_hyp, prec_hyp = prec_hyp,
-                                omega = omega, prec_logy_hyp = prec_logy_hyp,
-                                wishdf = wishdf, n = n, n_params = n_params,
-                                noise = noise, time = time)
+  validate_prior_predict_inputs(pr = pr, n = n, noise = noise, time = time)
   
   ## ---------------------------------------------------------
   ## Draw from hierarchical priors

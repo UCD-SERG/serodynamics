@@ -8,10 +8,15 @@ test_that("prior_predict returns expected object", {
     omega_param = c(1, 5, 1, 5, 1),
     wishdf_param = 20,
     prec_logy_hyp_param = c(4, 1),
-    n = 50
+    n = 50,
+    log_y = TRUE
   )
   
   expect_s3_class(pp, "serodynamics_prior_predict")
+  expect_identical(
+    pp$plot$scales$get_scales("y")$get_transformation()$name,
+    "log-10"
+  )
   
   expect_s3_class(
     pp$plot,
@@ -55,9 +60,12 @@ test_that("density output works", {
     prec_logy_hyp_param = c(4, 1),
     n = 500,
     type = "density",
-    log_y = TRUE
+    log_x = TRUE
   )
-  sd <- 1 / 0.5 ^ 2
+  expect_identical(
+    pp$plot$scales$get_scales("x")$get_transformation()$name,
+    "log-10"
+  )
   expect_identical(
     pp$type,
     "density"
