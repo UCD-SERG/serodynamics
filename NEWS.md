@@ -98,6 +98,10 @@
  preparation for `run_serodynamics()`. This function can output prior predictive
  plots either as a density plot or as displaying the dynamics curves. A 
  `summary()` can be called to provide an overview of each parameter.
+
+* To support initial value generation in JAGS 5.0.x, the default prior for
+  peak antibody response is slightly less diffuse. The bundled Nepal example
+  fit was regenerated with the new prior, so results based on it can change.
  * Default priors are no longer supplied for `run_serodynamics()`. `prep_priors`
  now takes 4 values for `mu_hyp_param`, `prec_hyp_param` and `omega_param`
  when `decay_type = "exponential"`, and 5 when it is `"power"`.
