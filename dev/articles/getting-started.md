@@ -64,7 +64,7 @@ library(ggplot2)
 
 # Verify JAGS is installed
 runjags::findJAGS()
-#> [1] "/usr/bin/jags"
+#> [1] "/usr/local/bin/jags"
 ```
 
 ## Example 1: Using Existing Data
@@ -234,7 +234,7 @@ fitted_model <- run_serodynamics(
   # Priors were selected based on Aiemjoy K et al. Estimating typhoid incidence from community-based serosurveys: a multicohort study (2022). 
   # Users should always specify priors according to their own data set.
   mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0), # Prior mean for the population level parameters
-  prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0), # Hyperprior precision matrix
+  prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0), # Hyperprior precision matrix
   omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0), # Wishart hyperprior distributions
   wishdf_param = 20, # Degrees of freedom for the Wishart hyperprior distribution
   prec_logy_hyp_param = c(4.0, 1.0) # Hyperprior  precision matrix
@@ -242,49 +242,45 @@ fitted_model <- run_serodynamics(
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Thu Sep 24 18:08:41 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 00:48:37 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 904
+#>    Fully observed stochastic nodes: 904
 #>    Unobserved stochastic nodes: 500
 #>    Total graph size: 19331
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
 #> . . . . . . Updating 20
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100
-#> iterations, so the current samples may not be optimal - try increasing the
-#> number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
 
 head(fitted_model)
 #> # A tibble: 6 × 7
-#>   Iteration Chain Parameter Iso_type Stratification Subject      value
-#>       <int> <int> <chr>     <chr>    <chr>          <chr>        <dbl>
-#> 1         1     1 alpha     HlyE_IgA None           sees_npl_1 0.00734
-#> 2         2     1 alpha     HlyE_IgA None           sees_npl_1 0.00478
-#> 3         3     1 alpha     HlyE_IgA None           sees_npl_1 0.00478
-#> 4         4     1 alpha     HlyE_IgA None           sees_npl_1 0.00478
-#> 5         5     1 alpha     HlyE_IgA None           sees_npl_1 0.00353
-#> 6         6     1 alpha     HlyE_IgA None           sees_npl_1 0.00422
+#>   Iteration Chain Parameter Iso_type Stratification Subject       value
+#>       <int> <int> <chr>     <chr>    <chr>          <chr>         <dbl>
+#> 1         1     1 alpha     HlyE_IgA None           sees_npl_1 0.00108 
+#> 2         2     1 alpha     HlyE_IgA None           sees_npl_1 0.00106 
+#> 3         3     1 alpha     HlyE_IgA None           sees_npl_1 0.00386 
+#> 4         4     1 alpha     HlyE_IgA None           sees_npl_1 0.00357 
+#> 5         5     1 alpha     HlyE_IgA None           sees_npl_1 0.000527
+#> 6         6     1 alpha     HlyE_IgA None           sees_npl_1 0.00260
 ```
 
 ## Model Diagnostics
@@ -393,18 +389,18 @@ Extract and summarize the posterior estimates:
 summary_stats <- summarize_posterior(fitted_model)
 print(summary_stats)
 #> # A tibble: 10 × 11
-#>    Iso_type Parameter Stratification       Mean       SD  Median  `2.5%` `25.0%`
-#>    <chr>    <chr>     <chr>               <dbl>    <dbl>   <dbl>   <dbl>   <dbl>
-#>  1 HlyE_IgA alpha     None              0.00811  5.00e-3 6.96e-3 1.38e-3 4.76e-3
-#>  2 HlyE_IgA shape     None              1.42     1.27e-1 1.42e+0 1.21e+0 1.34e+0
-#>  3 HlyE_IgA t1        None              4.00     2.12e+0 3.39e+0 1.91e+0 2.60e+0
-#>  4 HlyE_IgA y0        None              2.61     7.74e-1 2.52e+0 1.68e+0 2.04e+0
-#>  5 HlyE_IgA y1        None           1269.       2.16e+3 5.42e+2 6.18e+1 2.75e+2
-#>  6 HlyE_IgG alpha     None              0.00355  2.72e-3 2.62e-3 1.09e-3 1.95e-3
-#>  7 HlyE_IgG shape     None              1.30     1.43e-1 1.27e+0 1.10e+0 1.21e+0
-#>  8 HlyE_IgG t1        None              8.23     4.58e+0 7.68e+0 2.62e+0 5.08e+0
-#>  9 HlyE_IgG y0        None              2.28     9.20e-1 2.06e+0 1.15e+0 1.54e+0
-#> 10 HlyE_IgG y1        None            620.       1.30e+3 2.56e+2 4.77e+1 1.32e+2
+#>    Iso_type Parameter Stratification      Mean        SD  Median  `2.5%` `25.0%`
+#>    <chr>    <chr>     <chr>              <dbl>     <dbl>   <dbl>   <dbl>   <dbl>
+#>  1 HlyE_IgA alpha     None             0.00195   0.00143 1.77e-3 3.12e-4 8.06e-4
+#>  2 HlyE_IgA shape     None             1.33      0.118   1.31e+0 1.14e+0 1.26e+0
+#>  3 HlyE_IgA t1        None             3.20      1.08    3.04e+0 1.55e+0 2.49e+0
+#>  4 HlyE_IgA y0        None             2.96      0.984   2.78e+0 1.48e+0 2.31e+0
+#>  5 HlyE_IgA y1        None            92.6     185.      2.90e+1 3.29e+0 1.51e+1
+#>  6 HlyE_IgG alpha     None             0.00215   0.00208 1.54e-3 5.51e-4 9.12e-4
+#>  7 HlyE_IgG shape     None             1.30      0.107   1.27e+0 1.16e+0 1.22e+0
+#>  8 HlyE_IgG t1        None             7.02      4.78    5.74e+0 1.52e+0 3.37e+0
+#>  9 HlyE_IgG y0        None             2.67      1.51    2.41e+0 1.15e+0 2.10e+0
+#> 10 HlyE_IgG y1        None           331.      468.      1.47e+2 1.57e+1 7.03e+1
 #> # ℹ 3 more variables: `50.0%` <dbl>, `75.0%` <dbl>, `97.5%` <dbl>
 ```
 
@@ -453,7 +449,7 @@ fitted_stratified <- run_serodynamics(
   niter = 20,
   strat = "pathogen",  # Specify stratification variable
   mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0), 
-  prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0), 
+  prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
   omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0), 
   wishdf_param = 20, 
   prec_logy_hyp_param = c(4.0, 1.0) 
@@ -461,70 +457,62 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Thu Sep 24 18:08:53 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 00:48:54 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 775
+#>    Fully observed stochastic nodes: 775
 #>    Unobserved stochastic nodes: 185
 #>    Total graph size: 12303
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
 #> . . . . . . Updating 20
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100
-#> iterations, so the current samples may not be optimal - try increasing the
-#> number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Thu Sep 24 18:08:55 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 00:48:58 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 760
+#>    Fully observed stochastic nodes: 760
 #>    Unobserved stochastic nodes: 185
 #>    Total graph size: 12135
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
 #> . . . . . . Updating 20
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100
-#> iterations, so the current samples may not be optimal - try increasing the
-#> number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
@@ -546,75 +534,76 @@ fitted_stratified <- run_serodynamics(
 sessioninfo::session_info()
 #> ─ Session info ───────────────────────────────────────────────────────────────
 #>  setting  value
-#>  version  R version 4.6.1 (2026-06-24)
-#>  os       Ubuntu 24.04.5 LTS
+#>  version  R version 4.6.2 (2026-10-29)
+#>  os       Ubuntu 26.04.1 LTS
 #>  system   x86_64, linux-gnu
 #>  ui       X11
 #>  language en-US
 #>  collate  C.UTF-8
 #>  ctype    C.UTF-8
 #>  tz       UTC
-#>  date     2026-09-24
+#>  date     2026-12-02
 #>  pandoc   3.8.3 @ /opt/hostedtoolcache/pandoc/3.8.3/x64/ (via rmarkdown)
-#>  quarto   1.10.18 @ /usr/local/bin/quarto
+#>  quarto   1.11.9 @ /usr/local/bin/quarto
 #> 
 #> ─ Packages ───────────────────────────────────────────────────────────────────
 #>  package        * version    date (UTC) lib source
-#>  cli              3.6.6      2026-04-09 [1] CRAN (R 4.6.1)
-#>  coda             0.19-4.1   2024-01-31 [1] CRAN (R 4.6.1)
-#>  codetools        0.2-20     2024-03-31 [3] CRAN (R 4.6.1)
-#>  digest           0.6.39     2025-11-19 [1] CRAN (R 4.6.1)
-#>  doParallel       1.0.17     2022-02-07 [1] CRAN (R 4.6.1)
-#>  dplyr          * 1.2.1      2026-04-03 [1] CRAN (R 4.6.1)
-#>  evaluate         1.0.5      2025-08-27 [1] CRAN (R 4.6.1)
-#>  farver           2.1.2      2024-05-13 [1] CRAN (R 4.6.1)
-#>  fastmap          1.2.0      2024-05-15 [1] CRAN (R 4.6.1)
-#>  foreach          1.5.2      2022-02-02 [1] CRAN (R 4.6.1)
-#>  fs               2.1.0      2026-04-18 [1] CRAN (R 4.6.1)
-#>  generics         0.1.4      2025-05-09 [1] CRAN (R 4.6.1)
-#>  GGally           2.4.0      2025-08-23 [1] CRAN (R 4.6.1)
-#>  ggmcmc           1.5.1.2    2025-10-02 [1] CRAN (R 4.6.1)
-#>  ggplot2        * 4.0.3      2026-04-22 [1] CRAN (R 4.6.1)
-#>  ggstats          0.14.0     2026-09-02 [1] CRAN (R 4.6.1)
-#>  glue             1.8.1      2026-04-17 [1] CRAN (R 4.6.1)
-#>  gtable           0.3.6      2024-10-25 [1] CRAN (R 4.6.1)
-#>  htmltools        0.5.9      2025-12-04 [1] CRAN (R 4.6.1)
-#>  iterators        1.0.14     2022-02-05 [1] CRAN (R 4.6.1)
-#>  jsonlite         2.0.0      2025-03-27 [1] CRAN (R 4.6.1)
-#>  knitr            1.52       2026-09-06 [1] CRAN (R 4.6.1)
-#>  labeling         0.4.3      2023-08-29 [1] CRAN (R 4.6.1)
-#>  lattice          0.22-9     2026-02-09 [3] CRAN (R 4.6.1)
-#>  lifecycle        1.0.5      2026-01-08 [1] CRAN (R 4.6.1)
-#>  magrittr         2.0.5      2026-04-04 [1] CRAN (R 4.6.1)
-#>  MASS             7.3-65     2025-02-28 [3] CRAN (R 4.6.1)
-#>  otel             0.2.0      2025-08-29 [1] CRAN (R 4.6.1)
-#>  pillar           1.11.1     2025-09-17 [1] CRAN (R 4.6.1)
-#>  pkgconfig        2.0.3      2019-09-22 [1] CRAN (R 4.6.1)
-#>  purrr            1.2.2      2026-04-10 [1] CRAN (R 4.6.1)
-#>  R6               2.6.1      2025-02-15 [1] CRAN (R 4.6.1)
-#>  RColorBrewer     1.1-3      2022-04-03 [1] CRAN (R 4.6.1)
-#>  Rcpp             1.1.2      2026-07-05 [1] CRAN (R 4.6.1)
-#>  rlang            1.3.0      2026-07-05 [1] CRAN (R 4.6.1)
-#>  rmarkdown        2.32       2026-09-01 [1] CRAN (R 4.6.1)
-#>  rngtools         1.5.2      2021-09-20 [1] CRAN (R 4.6.1)
-#>  runjags        * 2.2.2-5    2025-04-09 [1] CRAN (R 4.6.1)
-#>  S7               0.2.2      2026-04-22 [1] CRAN (R 4.6.1)
-#>  scales           1.4.0      2025-04-24 [1] CRAN (R 4.6.1)
-#>  serocalculator   1.4.1      2026-03-25 [1] CRAN (R 4.6.1)
-#>  serodynamics   * 0.1.0.9024 2026-09-24 [1] local
-#>  sessioninfo      1.2.4      2026-06-04 [1] CRAN (R 4.6.1)
-#>  tibble           3.3.1      2026-01-11 [1] CRAN (R 4.6.1)
-#>  tidyr            1.3.2      2025-12-19 [1] CRAN (R 4.6.1)
-#>  tidyselect       1.2.1      2024-03-11 [1] CRAN (R 4.6.1)
-#>  utf8             1.2.6      2025-06-08 [1] CRAN (R 4.6.1)
-#>  vctrs            0.7.3      2026-04-11 [1] CRAN (R 4.6.1)
-#>  withr            3.0.3      2026-06-19 [1] CRAN (R 4.6.1)
-#>  xfun             0.61       2026-09-16 [1] CRAN (R 4.6.1)
-#>  yaml             2.3.12     2025-12-10 [1] CRAN (R 4.6.1)
+#>  cli              3.6.6      2026-04-09 [1] CRAN (R 4.6.2)
+#>  coda             0.19-4.1   2024-01-31 [1] CRAN (R 4.6.2)
+#>  codetools        0.2-20     2024-03-31 [3] CRAN (R 4.6.2)
+#>  digest           0.6.39     2025-11-19 [1] CRAN (R 4.6.2)
+#>  doParallel       1.0.17     2022-02-07 [1] CRAN (R 4.6.2)
+#>  dplyr          * 1.2.1      2026-04-03 [1] CRAN (R 4.6.2)
+#>  evaluate         1.0.5      2025-08-27 [1] CRAN (R 4.6.2)
+#>  farver           2.1.2      2024-05-13 [1] CRAN (R 4.6.2)
+#>  fastmap          1.2.0      2024-05-15 [1] CRAN (R 4.6.2)
+#>  foreach          1.5.2      2022-02-02 [1] CRAN (R 4.6.2)
+#>  fs               2.1.0      2026-04-18 [1] CRAN (R 4.6.2)
+#>  generics         0.1.4      2025-05-09 [1] CRAN (R 4.6.2)
+#>  GGally           2.5.0      2026-11-09 [1] CRAN (R 4.6.2)
+#>  ggmcmc           1.5.1.2    2025-10-02 [1] CRAN (R 4.6.2)
+#>  ggplot2        * 4.0.4      2026-11-14 [1] CRAN (R 4.6.2)
+#>  ggstats          0.14.0     2026-09-02 [1] CRAN (R 4.6.2)
+#>  glue             1.8.1      2026-04-17 [1] CRAN (R 4.6.2)
+#>  gtable           0.3.6      2024-10-25 [1] CRAN (R 4.6.2)
+#>  htmltools        0.5.9      2025-12-04 [1] CRAN (R 4.6.2)
+#>  iterators        1.0.14     2022-02-05 [1] CRAN (R 4.6.2)
+#>  jsonlite         2.0.0      2025-03-27 [1] CRAN (R 4.6.2)
+#>  knitr            1.52       2026-09-06 [1] CRAN (R 4.6.2)
+#>  labeling         0.4.3      2023-08-29 [1] CRAN (R 4.6.2)
+#>  lattice          0.23-1     2026-08-12 [3] CRAN (R 4.6.2)
+#>  lifecycle        1.0.5      2026-01-08 [1] CRAN (R 4.6.2)
+#>  magrittr         2.0.5      2026-04-04 [1] CRAN (R 4.6.2)
+#>  MASS             7.3-66     2026-07-15 [3] CRAN (R 4.6.2)
+#>  otel             0.3.0      2026-11-07 [1] CRAN (R 4.6.2)
+#>  pillar           1.11.1     2025-09-17 [1] CRAN (R 4.6.2)
+#>  pkgconfig        2.0.3      2019-09-22 [1] CRAN (R 4.6.2)
+#>  purrr            1.2.2      2026-04-10 [1] CRAN (R 4.6.2)
+#>  R6               2.6.1      2025-02-15 [1] CRAN (R 4.6.2)
+#>  RColorBrewer     1.1-3      2022-04-03 [1] CRAN (R 4.6.2)
+#>  Rcpp             1.1.2      2026-07-05 [1] CRAN (R 4.6.2)
+#>  rjags            5-5        2026-11-21 [1] CRAN (R 4.6.2)
+#>  rlang            1.3.0      2026-07-05 [1] CRAN (R 4.6.2)
+#>  rmarkdown        2.32       2026-09-01 [1] CRAN (R 4.6.2)
+#>  rngtools         1.5.2      2021-09-20 [1] CRAN (R 4.6.2)
+#>  runjags        * 2.3.1-1    2026-11-23 [1] CRAN (R 4.6.2)
+#>  S7               1.0.0      2026-11-19 [1] CRAN (R 4.6.2)
+#>  scales           1.4.0      2025-04-24 [1] CRAN (R 4.6.2)
+#>  serocalculator   1.4.1      2026-03-25 [1] CRAN (R 4.6.2)
+#>  serodynamics   * 0.1.0.9025 2026-12-02 [1] local
+#>  sessioninfo      1.2.4      2026-06-04 [1] CRAN (R 4.6.2)
+#>  tibble           3.3.1      2026-01-11 [1] CRAN (R 4.6.2)
+#>  tidyr            1.3.2      2025-12-19 [1] CRAN (R 4.6.2)
+#>  tidyselect       1.2.1      2024-03-11 [1] CRAN (R 4.6.2)
+#>  utf8             1.2.6      2025-06-08 [1] CRAN (R 4.6.2)
+#>  vctrs            0.7.3      2026-04-11 [1] CRAN (R 4.6.2)
+#>  withr            3.0.3      2026-06-19 [1] CRAN (R 4.6.2)
+#>  xfun             0.63       2026-11-30 [1] CRAN (R 4.6.2)
+#>  yaml             2.3.12     2025-12-10 [1] CRAN (R 4.6.2)
 #> 
 #>  [1] /home/runner/work/_temp/Library
-#>  [2] /opt/R/4.6.1/lib/R/site-library
-#>  [3] /opt/R/4.6.1/lib/R/library
+#>  [2] /opt/R/4.6.2/lib/R/site-library
+#>  [3] /opt/R/4.6.2/lib/R/library
 #>  * ── Packages attached to the search path.
 #> 
 #> ──────────────────────────────────────────────────────────────────────────────

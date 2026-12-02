@@ -327,7 +327,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
     niter = 2000, # Number of iterations
     strat = "strat", # Variable to be stratified
     mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
-    prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0),
+    prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
     omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
     wishdf_param = 20,
     prec_logy_hyp_param = c(4.0, 1.0)
@@ -344,24 +344,22 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Thu Sep 24 18:06:32 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 00:46:51 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 3020
+#>    Fully observed stochastic nodes: 3020
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 44517
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -370,32 +368,31 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Thu Sep 24 18:07:35 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 00:47:46 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 2555
+#>    Fully observed stochastic nodes: 2555
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 39309
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -404,9 +401,9 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation

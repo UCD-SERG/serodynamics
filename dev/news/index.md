@@ -128,6 +128,10 @@
 
 ### New features
 
+- To support initial value generation in JAGS 5.0.x, the default prior
+  for peak antibody response is slightly less diffuse. The bundled Nepal
+  example fit was regenerated with the new prior, so results based on it
+  can change.
 - Default priors are no longer supplied for
   [`run_serodynamics()`](https://ucd-serg.github.io/serodynamics/dev/reference/run_serodynamics.md).
   `prep_priors` now takes 4 values for `mu_hyp_param`, `prec_hyp_param`

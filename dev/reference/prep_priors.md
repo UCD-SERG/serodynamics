@@ -147,7 +147,7 @@ A "curve_params_priors" object (a subclass of
 
 prep_priors(max_antigens = 2,
             mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
-            prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0),
+            prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
             omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
             wishdf_param = 20,
             prec_logy_hyp_param = c(4.0, 1.0))
@@ -169,8 +169,8 @@ prep_priors(max_antigens = 2,
 #> , , 2
 #> 
 #>      [,1]  [,2] [,3] [,4] [,5]
-#> [1,]    0 1e-05    0    0    0
-#> [2,]    0 1e-05    0    0    0
+#> [1,]    0 1e-04    0    0    0
+#> [2,]    0 1e-04    0    0    0
 #> 
 #> , , 3
 #> 
@@ -238,7 +238,7 @@ prep_priors(max_antigens = 2,
 #> [1]  1  7  1 -4 -1
 #> 
 #> attr(,"used_priors")$prec_hyp_param
-#> [1] 1e+00 1e-05 1e+00 1e-03 1e+00
+#> [1] 1e+00 1e-04 1e+00 1e-03 1e+00
 #> 
 #> attr(,"used_priors")$omega_param
 #> [1]  1 50  1 10  1
