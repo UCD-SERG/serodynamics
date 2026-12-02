@@ -92,7 +92,7 @@
 <span class="r-in"><span><span class="va">prepped_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="prep_data.html">prep_data</a></span><span class="op">(</span><span class="va">raw_data</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">priors</span> <span class="op">&lt;-</span> <span class="fu"><a href="prep_priors.html">prep_priors</a></span><span class="op">(</span>max_antigens <span class="op">=</span> <span class="va">prepped_data</span><span class="op">$</span><span class="va">n_antigen_isos</span>,</span></span>
 <span class="r-in"><span>                      mu_hyp_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">7.0</span>, <span class="fl">1.0</span>, <span class="op">-</span><span class="fl">4.0</span>, <span class="op">-</span><span class="fl">1.0</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      prec_hyp_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.00001</span>, <span class="fl">1.0</span>, <span class="fl">0.001</span>, <span class="fl">1.0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                      prec_hyp_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">0.0001</span>, <span class="fl">1.0</span>, <span class="fl">0.001</span>, <span class="fl">1.0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                      omega_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.0</span>, <span class="fl">50.0</span>, <span class="fl">1.0</span>, <span class="fl">10.0</span>, <span class="fl">1.0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                      wishdf_param <span class="op">=</span> <span class="fl">20</span>,</span></span>
 <span class="r-in"><span>                      prec_logy_hyp_param <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.0</span>, <span class="fl">1.0</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -130,24 +130,22 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> Calling 2 simulations using the parallel method...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Following the progress of chain 1 (the program will wait for all chains</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> to finish before continuing):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 4.3.2 on Fri Nov 20 22:23:53 2026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 5.0.2 on Wed Dec  2 06:15:01 2026</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> JAGS is free software and comes with ABSOLUTELY NO WARRANTY</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: basemod: ok</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: bugs: ok</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: diag: ok</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . . Reading data file data.txt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . Compiling model graph</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Resolving undeclared variables</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Allocating nodes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Graph information:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    Observed stochastic nodes: 42</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Fully observed stochastic nodes: 42</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Unobserved stochastic nodes: 24</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Total graph size: 930</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . Reading parameter file inits1.txt</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . Initializing model</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> . Adapting 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------| 100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Adaptation incomplete.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> . Adaptation skipped: model is not in adaptive mode.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . Updating 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------| 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ************************************************** 100%</span>
@@ -156,9 +154,9 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span> ************************************************** 100%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . . . . Updating 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> . Deleting model</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> . </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> . Exiting JAGS</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> All chains have finished</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Note: the model did not require adaptation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Simulation complete.  Reading coda files...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Coda files loaded successfully</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Finished running the simulation</span>
@@ -170,18 +168,18 @@
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">curve_params</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 400 × 8</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    antigen_iso  iter chain    y0       y1    t1    alpha     r</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> HlyE_IgA        1     1 2.72      9.61  3.28 0.001<span style="text-decoration: underline;">60</span>   2.47</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> HlyE_IgA        2     1 0.881 <span style="text-decoration: underline;">19</span>020.    3.91 0.002<span style="text-decoration: underline;">72</span>   1.44</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> HlyE_IgA        3     1 1.38    805.    2.54 0.002<span style="text-decoration: underline;">25</span>   2.18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> HlyE_IgA        4     1 0.821    38.4   2.41 0.003<span style="text-decoration: underline;">21</span>   1.94</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> HlyE_IgA        5     1 1.29     43.7   2.51 0.004<span style="text-decoration: underline;">31</span>   2.15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> HlyE_IgA        6     1 1.28   <span style="text-decoration: underline;">2</span>881.    1.81 0.001<span style="text-decoration: underline;">84</span>   2.33</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> HlyE_IgA        7     1 1.84    391.    2.52 0.002<span style="text-decoration: underline;">21</span>   1.95</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> HlyE_IgA        8     1 2.49    713.    2.51 0.001<span style="text-decoration: underline;">21</span>   2.15</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> HlyE_IgA        9     1 1.29     45.1   4.00 0.007<span style="text-decoration: underline;">09</span>   1.90</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> HlyE_IgA       10     1 1.80      3.17  1.91 0.000<span style="text-decoration: underline;">896</span>  1.83</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    antigen_iso  iter chain    y0     y1    t1      alpha     r</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> HlyE_IgA        1     1 1.15   91.5  0.459 0.000<span style="text-decoration: underline;">463</span>    1.03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> HlyE_IgA        2     1 0.873  97.2  0.678 0.000<span style="text-decoration: underline;">072</span>3   1.03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> HlyE_IgA        3     1 1.18    5.57 0.633 0.000<span style="text-decoration: underline;">128</span>    1.05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> HlyE_IgA        4     1 0.838   3.17 0.813 0.000<span style="text-decoration: underline;">090</span>4   1.06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> HlyE_IgA        5     1 1.38    5.05 0.545 0.000<span style="text-decoration: underline;">063</span>9   1.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> HlyE_IgA        6     1 0.762   6.58 0.876 0.000<span style="text-decoration: underline;">022</span>6   1.06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> HlyE_IgA        7     1 0.684   9.62 0.602 0.000<span style="text-decoration: underline;">040</span>7   1.06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> HlyE_IgA        8     1 0.894  42.9  0.717 0.000<span style="text-decoration: underline;">044</span>3   1.06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> HlyE_IgA        9     1 1.35    8.42 0.713 0.000<span style="text-decoration: underline;">059</span>2   1.04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> HlyE_IgA       10     1 1.54  113.   0.415 0.000<span style="text-decoration: underline;">005</span>26  1.04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 390 more rows</span></span>
 </code></pre></div>
     </div>

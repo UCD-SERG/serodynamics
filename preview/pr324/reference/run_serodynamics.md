@@ -135,66 +135,34 @@ run_serodynamics(
 
   `mu_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      representing the prior mean for the population level parameters
-      parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5
-      values long specified by the user, representing the following
-      parameters:
-
-      - y0 = baseline antibody concentration
-
-      - y1 = peak antibody concentration
-
-      - t1 = time to peak
-
-      - alpha = decay rate
-
-      - r = shape parameter (If running `decay_type == "exponential"` no
-        shape parameter needs to be specified). When
-        `decay_type = "exponential"` only 4 parameters (y0, y1, t1,
-        alpha) are used.
+  :   A numeric vector of prior means for the population-level location
+      parameters, in order `log(y0)`, `log(y1 - y0)`, `log(t1)`,
+      `log(alpha)`, and `log(r - 1)` when the model estimates a shape
+      parameter.
 
   `prec_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      corresponding to hyperprior diagonal entries for the precision
-      matrix (i.e. inverse variance) representing prior covariance of
-      uncertainty around `mu_hyp_param`. Will be 5 values long
-      corresponding to the 5 estimated parameters (4 values when
-      `decay_type = "exponential"`).
+  :   A numeric vector of diagonal entries of the prior precision matrix
+      for the population-level location parameters, in the same order as
+      `mu_hyp_param`.
 
   `omega_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      corresponding to the diagonal entries representing the Wishart
-      hyperprior distributions of `prec_hyp_param`, describing how much
-      we expect parameters to vary between individuals. Will be 5 values
-      long corresponding to the 5 estimated parameters (4 values when
-      `decay_type = "exponential"`).
+  :   A numeric vector of diagonal entries of the inverse scale matrix
+      for the Wishart prior on between-individual precision, in the same
+      order as `mu_hyp_param`.
 
   `wishdf_param`
 
-  :   An [integer](https://rdrr.io/r/base/integer.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 1 value specifying
-      the degrees of freedom for the Wishart hyperprior distribution of
-      `prec_hyp_param`. Must be 1 value long.
-
-      - The value of `wishdf_param` controls how informative the Wishart
-        prior is. Higher values lead to tighter priors on individual
-        variation. Lower values (e.g., 5–10) make the prior more weakly
-        informative, which can help improve convergence if the model is
-        over-regularized.
+  :   A single integer specifying the degrees of freedom of the Wishart
+      prior on between-individual precision. At a fixed scale matrix,
+      greater degrees of freedom concentrate individual parameters more
+      tightly around the population mean.
 
   `prec_logy_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 2 values
-      corresponding to hyperprior diagonal entries on the log-scale for
-      the precision matrix (i.e. inverse variance) representing prior
-      beliefs of individual variation. Must be 2 values long.
+  :   A numeric vector of length two giving the shape and rate of the
+      gamma prior on observation precision on the log scale.
 
 ## Value
 
@@ -327,7 +295,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
     niter = 2000, # Number of iterations
     strat = "strat", # Variable to be stratified
     mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
-    prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0),
+    prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
     omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
     wishdf_param = 20,
     prec_logy_hyp_param = c(4.0, 1.0)
@@ -344,24 +312,22 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Fri Nov 20 22:24:02 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:15:11 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 3020
+#>    Fully observed stochastic nodes: 3020
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 44517
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -370,33 +336,31 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Fri Nov 20 22:25:12 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:16:43 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 2555
+#>    Fully observed stochastic nodes: 2555
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 39309
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -405,9 +369,9 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation

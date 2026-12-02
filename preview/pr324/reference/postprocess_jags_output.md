@@ -46,7 +46,7 @@ raw_data <-
 prepped_data <- prep_data(raw_data)
 priors <- prep_priors(max_antigens = prepped_data$n_antigen_isos,
                       mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
-                      prec_hyp_param = c(1.0, 0.00001, 1.0, 0.001, 1.0),
+                      prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
                       omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
                       wishdf_param = 20,
                       prec_logy_hyp_param = c(4.0, 1.0))
@@ -84,24 +84,22 @@ jags_post <- runjags::run.jags(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Fri Nov 20 22:23:53 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:15:01 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 42
+#>    Fully observed stochastic nodes: 42
 #>    Unobserved stochastic nodes: 24
 #>    Total graph size: 930
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -110,9 +108,9 @@ jags_post <- runjags::run.jags(
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
-#> . 
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
@@ -124,17 +122,17 @@ curve_params <- jags_post |> postprocess_jags_output(
 
 print(curve_params)
 #> # A tibble: 400 × 8
-#>    antigen_iso  iter chain    y0       y1    t1    alpha     r
-#>    <fct>       <int> <int> <dbl>    <dbl> <dbl>    <dbl> <dbl>
-#>  1 HlyE_IgA        1     1 2.72      9.61  3.28 0.00160   2.47
-#>  2 HlyE_IgA        2     1 0.881 19020.    3.91 0.00272   1.44
-#>  3 HlyE_IgA        3     1 1.38    805.    2.54 0.00225   2.18
-#>  4 HlyE_IgA        4     1 0.821    38.4   2.41 0.00321   1.94
-#>  5 HlyE_IgA        5     1 1.29     43.7   2.51 0.00431   2.15
-#>  6 HlyE_IgA        6     1 1.28   2881.    1.81 0.00184   2.33
-#>  7 HlyE_IgA        7     1 1.84    391.    2.52 0.00221   1.95
-#>  8 HlyE_IgA        8     1 2.49    713.    2.51 0.00121   2.15
-#>  9 HlyE_IgA        9     1 1.29     45.1   4.00 0.00709   1.90
-#> 10 HlyE_IgA       10     1 1.80      3.17  1.91 0.000896  1.83
+#>    antigen_iso  iter chain    y0     y1    t1      alpha     r
+#>    <fct>       <int> <int> <dbl>  <dbl> <dbl>      <dbl> <dbl>
+#>  1 HlyE_IgA        1     1 1.15   91.5  0.459 0.000463    1.03
+#>  2 HlyE_IgA        2     1 0.873  97.2  0.678 0.0000723   1.03
+#>  3 HlyE_IgA        3     1 1.18    5.57 0.633 0.000128    1.05
+#>  4 HlyE_IgA        4     1 0.838   3.17 0.813 0.0000904   1.06
+#>  5 HlyE_IgA        5     1 1.38    5.05 0.545 0.0000639   1.04
+#>  6 HlyE_IgA        6     1 0.762   6.58 0.876 0.0000226   1.06
+#>  7 HlyE_IgA        7     1 0.684   9.62 0.602 0.0000407   1.06
+#>  8 HlyE_IgA        8     1 0.894  42.9  0.717 0.0000443   1.06
+#>  9 HlyE_IgA        9     1 1.35    8.42 0.713 0.0000592   1.04
+#> 10 HlyE_IgA       10     1 1.54  113.   0.415 0.00000526  1.04
 #> # ℹ 390 more rows
 ```

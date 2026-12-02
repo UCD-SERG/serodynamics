@@ -136,6 +136,12 @@
   plot or as displaying the dynamics curves. A
   [`summary()`](https://rdrr.io/r/base/summary.html) can be called to
   provide an overview of each parameter.
+
+- To support initial value generation in JAGS 5.0.x, the default prior
+  for peak antibody response is slightly less diffuse. The bundled Nepal
+  example fit was regenerated with the new prior, so results based on it
+  can change.
+
 - Default priors are no longer supplied for
   [`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/run_serodynamics.md).
   `prep_priors` now takes 4 values for `mu_hyp_param`, `prec_hyp_param`
@@ -143,14 +149,17 @@
   `"power"`. **Breaking change:** Users must manually specify priors to
   run the function or an error will occur. Users must specify 4 priors
   for `exponential` and 5 priors for `power` decay.
+
 - Added `runjags` and
   [`prep_priors()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/prep_priors.md)
   specification guidelines to `getting-started` vignette.
+
 - Documented the CRAN installation option in the “Getting Started”
   article, which previously showed only the development-version install
   from GitHub. The article still installs the development version by
   default, since the released version exposes an older set of function
   names ([\#301](https://github.com/UCD-SERG/serodynamics/issues/301)).
+
 - Added
   [`plot_residuals()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/plot_residuals.md)
   to visualize residuals over time, faceted by antigen-isotype.
@@ -168,9 +177,11 @@
   uses to draw a precision interval around each point.
   `fitted_residuals` is no longer added as an attribute.
   ([\#230](https://github.com/UCD-SERG/serodynamics/issues/230)).
+
 - Added an exponential decay option for antibody decay curves via
   `decay_type`.
   ([\#252](https://github.com/UCD-SERG/serodynamics/issues/252))
+
 - Added
   [`plot_serocurve()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/plot_serocurve.md)
   for graphical visualization of population-level serodynamic curves
@@ -179,8 +190,10 @@
   distributions). Supports 95% credible interval ribbons, stratified
   curves with color or faceting, and multiple antigen-isotypes
   ([\#74](https://github.com/UCD-SERG/serodynamics/issues/74)).
+
 - Renamed user-facing functions for clarity
   ([\#241](https://github.com/UCD-SERG/serodynamics/issues/241)):
+
   - [`run_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/run_mod.md)
     →
     [`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/run_serodynamics.md)
@@ -199,6 +212,7 @@
     [`run_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/run_mod.md),
     which is still exported with a deprecation warning pointing to
     [`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr324/reference/run_serodynamics.md).
+
 - Including optional population parameters as attributes in run_mod
   output. ([\#141](https://github.com/UCD-SERG/serodynamics/issues/141))
 

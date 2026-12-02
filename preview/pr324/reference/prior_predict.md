@@ -1,26 +1,25 @@
 # Create Prior Predictive Plot
 
 Creates prior predictive plots for a specified prior distribution before
-fitting a power-law decay model to observed data. The function generates
-draws from the hierarchical prior distribution and propagates these
-draws through the model to obtain distributions of the predictive-level
-parameters. The resulting plots can be used to assess whether the
-specified priors imply biologically or scientifically plausible
-parameter values and model trajectories.
+fitting a power-law decay model to observed data. Prior preparation uses
+`decay_type = "power"` and `max_antigens = 1`, so supply five values
+each for `mu_hyp_param`, `prec_hyp_param`, and `omega_param`. The
+function generates draws from the hierarchical prior distribution and
+propagates these draws through the model to obtain distributions of the
+predictive-level parameters. The resulting plots can be used to assess
+whether the specified priors imply biologically or scientifically
+plausible parameter values and model trajectories.
 
-Prior draws are generated hierarchically. At the highest level,
-hyperparameters define the distribution of the latent model parameters
-on the log scale. Specifically, `mu_hyp` describes the prior
-distribution governing the location `log(mean)` of each latent
-parameter, while `prec_hyp` describes the prior distribution governing
-its precision. Draws from these distributions determine the
-corresponding parameter-level distribution, from which the latent
-parameter vector \\\mathrm{par}\\ is sampled.
+The population means on the transformed scale are drawn using
+`mu_hyp_param` and `prec_hyp_param`. The between-individual precision is
+drawn from the Wishart prior specified by `omega_param` and
+`wishdf_param`. The latent parameter vector \\\mathrm{par}\\ is then
+drawn from the corresponding multivariate normal distribution.
 
 The hierarchy can be summarized as:
 
-\$\$ \mu\_{\mathrm{par}} \rightarrow \mathrm{prec}\_{\mathrm{par}}
-\rightarrow \mathrm{par} \rightarrow (y_0, y_1, t_1, \alpha, r) \$\$
+\$\$ (\mu\_{\mathrm{par}}, \mathrm{prec}\_{\mathrm{par}}) \rightarrow
+\mathrm{par} \rightarrow (y_0, y_1, t_1, \alpha, r) \$\$
 
 where the transformed parameters are
 
@@ -69,66 +68,34 @@ prior_predict(
 
   `mu_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      representing the prior mean for the population level parameters
-      parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5
-      values long specified by the user, representing the following
-      parameters:
-
-      - y0 = baseline antibody concentration
-
-      - y1 = peak antibody concentration
-
-      - t1 = time to peak
-
-      - alpha = decay rate
-
-      - r = shape parameter (If running `decay_type == "exponential"` no
-        shape parameter needs to be specified). When
-        `decay_type = "exponential"` only 4 parameters (y0, y1, t1,
-        alpha) are used.
+  :   A numeric vector of prior means for the population-level location
+      parameters, in order `log(y0)`, `log(y1 - y0)`, `log(t1)`,
+      `log(alpha)`, and `log(r - 1)` when the model estimates a shape
+      parameter.
 
   `prec_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      corresponding to hyperprior diagonal entries for the precision
-      matrix (i.e. inverse variance) representing prior covariance of
-      uncertainty around `mu_hyp_param`. Will be 5 values long
-      corresponding to the 5 estimated parameters (4 values when
-      `decay_type = "exponential"`).
+  :   A numeric vector of diagonal entries of the prior precision matrix
+      for the population-level location parameters, in the same order as
+      `mu_hyp_param`.
 
   `omega_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      corresponding to the diagonal entries representing the Wishart
-      hyperprior distributions of `prec_hyp_param`, describing how much
-      we expect parameters to vary between individuals. Will be 5 values
-      long corresponding to the 5 estimated parameters (4 values when
-      `decay_type = "exponential"`).
+  :   A numeric vector of diagonal entries of the inverse scale matrix
+      for the Wishart prior on between-individual precision, in the same
+      order as `mu_hyp_param`.
 
   `wishdf_param`
 
-  :   An [integer](https://rdrr.io/r/base/integer.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 1 value specifying
-      the degrees of freedom for the Wishart hyperprior distribution of
-      `prec_hyp_param`. Must be 1 value long.
-
-      - The value of `wishdf_param` controls how informative the Wishart
-        prior is. Higher values lead to tighter priors on individual
-        variation. Lower values (e.g., 5–10) make the prior more weakly
-        informative, which can help improve convergence if the model is
-        over-regularized.
+  :   A single integer specifying the degrees of freedom of the Wishart
+      prior on between-individual precision. At a fixed scale matrix,
+      greater degrees of freedom concentrate individual parameters more
+      tightly around the population mean.
 
   `prec_logy_hyp_param`
 
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 2 values
-      corresponding to hyperprior diagonal entries on the log-scale for
-      the precision matrix (i.e. inverse variance) representing prior
-      beliefs of individual variation. Must be 2 values long.
+  :   A numeric vector of length two giving the shape and rate of the
+      gamma prior on observation precision on the log scale.
 
 - n:
 
@@ -188,12 +155,12 @@ pp <- prior_predict(
 pp
 
 summary(pp)
-#>   parameter        q2.5     median       q97.5
-#> 1        y0  0.21866026   1.472384    9.809439
-#> 2        y1 15.76698869 159.501282 1286.977127
-#> 3        t1  0.98423164   7.249229   59.390439
-#> 4     alpha  0.01593225   0.127712    1.519039
-#> 5     shape  1.00625308   1.046479    1.347534
+#>   parameter       q2.5      median       q97.5
+#> 1        y0  0.2233450   1.4723841    9.953641
+#> 2        y1 15.7669887 160.4563670 1339.470211
+#> 3        t1  0.9842316   7.3448409   58.438157
+#> 4     alpha  0.0164884   0.1281143    1.519039
+#> 5     shape  1.0062531   1.0457446    1.344930
 
 prior_predict(
   mu_hyp_param = c(0.5, 5, 2, -2, -3),
