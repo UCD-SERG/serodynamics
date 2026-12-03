@@ -94,6 +94,11 @@
 * Added a `CLAUDE.md` review-guideline item flagging roxygen doc copy-paste (use `@inheritParams`/`@inheritDotParams`/`@inheritSection` instead) and manual argument relaying (use `...` passthrough instead) (closes #262).
 
 ## New features
+ * Added `prior_predict()` as a function to test different sets of priors in 
+ preparation for `run_serodynamics()`. This function can output prior predictive
+ plots either as a density plot or as displaying the dynamics curves. A 
+ `summary()` can be called to provide an overview of each parameter.
+
 * To support initial value generation in JAGS 5.0.x, the default prior for
   peak antibody response is slightly less diffuse. The bundled Nepal example
   fit was regenerated with the new prior, so results based on it can change.
