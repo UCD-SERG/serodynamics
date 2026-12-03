@@ -163,11 +163,12 @@ prior_predict <- function(
     })
     curve_data <- do.call(rbind, curve_data)
     finite <- is.finite(curve_data$antibody)
-    if (any(!finite)) {
-      cli::cli_warn(
-        "{sum(!finite)} prior-predictive values were
-        non-finite and were omitted from the plot."
-      )
+    n_omitted <- sum(!finite)
+    if (n_omitted > 0) {
+      cli::cli_warn(paste(
+        "{n_omitted} prior-predictive value{?s} {?was/were}",
+        "non-finite and omitted from the plot."
+      ))
       curve_data <- curve_data[finite, , drop = FALSE]
     }
     
