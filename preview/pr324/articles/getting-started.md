@@ -242,7 +242,7 @@ fitted_model <- run_serodynamics(
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:18:13 2026
+#> Welcome to JAGS 5.0.2 on Thu Dec  3 05:55:58 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -457,7 +457,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:18:45 2026
+#> Welcome to JAGS 5.0.2 on Thu Dec  3 05:56:29 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -488,7 +488,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec  2 06:18:51 2026
+#> Welcome to JAGS 5.0.2 on Thu Dec  3 05:56:36 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -542,7 +542,7 @@ sessioninfo::session_info()
 #>  collate  C.UTF-8
 #>  ctype    C.UTF-8
 #>  tz       UTC
-#>  date     2026-12-02
+#>  date     2026-12-03
 #>  pandoc   3.8.3 @ /opt/hostedtoolcache/pandoc/3.8.3/x64/ (via rmarkdown)
 #>  quarto   1.11.9 @ /usr/local/bin/quarto
 #> 
@@ -582,7 +582,7 @@ sessioninfo::session_info()
 #>  R6               2.6.1      2025-02-15 [1] CRAN (R 4.6.2)
 #>  RColorBrewer     1.1-3      2022-04-03 [1] CRAN (R 4.6.2)
 #>  Rcpp             1.1.2      2026-07-05 [1] CRAN (R 4.6.2)
-#>  rjags            5-5        2026-11-21 [1] CRAN (R 4.6.2)
+#>  rjags            5-6        2026-12-02 [1] CRAN (R 4.6.2)
 #>  rlang            1.3.0      2026-07-05 [1] CRAN (R 4.6.2)
 #>  rmarkdown        2.32       2026-09-01 [1] CRAN (R 4.6.2)
 #>  rngtools         1.5.2      2021-09-20 [1] CRAN (R 4.6.2)
@@ -590,7 +590,7 @@ sessioninfo::session_info()
 #>  S7               1.0.0      2026-11-19 [1] CRAN (R 4.6.2)
 #>  scales           1.4.0      2025-04-24 [1] CRAN (R 4.6.2)
 #>  serocalculator   1.4.1      2026-03-25 [1] CRAN (R 4.6.2)
-#>  serodynamics   * 0.1.0.9026 2026-12-02 [1] local
+#>  serodynamics   * 0.1.0.9026 2026-12-03 [1] local
 #>  sessioninfo      1.2.4      2026-06-04 [1] CRAN (R 4.6.2)
 #>  tibble           3.3.1      2026-01-11 [1] CRAN (R 4.6.2)
 #>  tidyr            1.3.2      2025-12-19 [1] CRAN (R 4.6.2)
