@@ -2,6 +2,10 @@
 
 ## Internal
 
+* Added a `lint-changed-lines` workflow that lints the lines a pull request
+  adds or changes with the lab's `lms` linters, including the rules against
+  nested function calls and unnamed `if()` conditions (#331).
+
 * Updated `.github/copilot-instructions.md` so the local `rjags` install
   instructions branch by platform, matching what `R-CMD-check.yaml` and
   `test-coverage.yaml` do since #308: source builds on macOS/Linux, the
