@@ -1,0 +1,28 @@
+# Lints only the lines a pull request adds or modifies with the lab's linters
+# (lms::default_linters(nested_calls = TRUE) from Morrison-Lab/psc), so new
+# and edited code follows the no-nested-calls and bare-if()-condition rules
+# while untouched code is left alone (#331).
+# The exclusions in .lintr.R still apply.
+# lint-changed-files.yaml keeps running this repository's own .lintr.R
+# linters over each changed file.
+#
+# Pinned at @v3 because gha's frozen @v2 predates the lms-ref and
+# install-jags inputs.
+name: lint-changed-lines
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  lint:
+    uses: Morrison-Lab/gha/.github/workflows/lint-changed-lines.yml@v3
+    with:
+      # Morrison-Lab/psc commit to install lms from; bump to pick up new lms
+      # linters.
+      lms-ref: 98a8859c380904a7ed97b0d164db112bd6bcbd10
+      # rjags 5 needs JAGS 5, which Ubuntu's apt does not ship.
+      install-jags: true
