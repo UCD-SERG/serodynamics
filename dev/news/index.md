@@ -4,6 +4,13 @@
 
 ### Internal
 
+- The `docs-check` workflow now installs the roxygen2 version that
+  `DESCRIPTION` records in `Config/roxygen2/version`, instead of the
+  newest release, so a new roxygen2 release no longer fails the check on
+  `main` and every pull request. It also prints the changed
+  documentation when it fails
+  ([\#334](https://github.com/UCD-SERG/serodynamics/issues/334)).
+
 - Updated `.github/copilot-instructions.md` so the local `rjags` install
   instructions branch by platform, matching what `R-CMD-check.yaml` and
   `test-coverage.yaml` do since
