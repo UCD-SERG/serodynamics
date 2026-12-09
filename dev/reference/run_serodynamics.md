@@ -344,7 +344,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec  9 19:25:45 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  9 20:59:08 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -377,7 +377,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec  9 19:26:53 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec  9 21:00:13 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -401,6 +401,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
 #> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...

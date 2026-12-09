@@ -4,6 +4,11 @@
 
 ### Internal
 
+- Added a `lint-changed-lines` workflow that lints the lines a pull
+  request adds or changes with the lab’s `lms` linters, including the
+  rules against nested function calls and unnamed `if()` conditions
+  ([\#331](https://github.com/UCD-SERG/serodynamics/issues/331)).
+
 - The `docs-check` workflow now installs the roxygen2 version that
   `DESCRIPTION` records in `Config/roxygen2/version`, instead of the
   newest release, so a new roxygen2 release no longer fails the check on

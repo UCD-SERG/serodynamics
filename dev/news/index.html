@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">serodynamics</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9026</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9027</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,8 @@
 <h2 class="pkg-version" data-toc-text="development version" id="serodynamics-development-version">serodynamics (development version)<a class="anchor" aria-label="anchor" href="#serodynamics-development-version"></a></h2>
 <div class="section level3">
 <h3 id="internal-development-version">Internal<a class="anchor" aria-label="anchor" href="#internal-development-version"></a></h3>
-<ul><li><p>The <code>docs-check</code> workflow now installs the roxygen2 version that <code>DESCRIPTION</code> records in <code>Config/roxygen2/version</code>, instead of the newest release, so a new roxygen2 release no longer fails the check on <code>main</code> and every pull request. It also prints the changed documentation when it fails (<a href="https://github.com/UCD-SERG/serodynamics/issues/334" class="external-link">#334</a>).</p></li>
+<ul><li><p>Added a <code>lint-changed-lines</code> workflow that lints the lines a pull request adds or changes with the lab’s <code>lms</code> linters, including the rules against nested function calls and unnamed <code>if()</code> conditions (<a href="https://github.com/UCD-SERG/serodynamics/issues/331" class="external-link">#331</a>).</p></li>
+<li><p>The <code>docs-check</code> workflow now installs the roxygen2 version that <code>DESCRIPTION</code> records in <code>Config/roxygen2/version</code>, instead of the newest release, so a new roxygen2 release no longer fails the check on <code>main</code> and every pull request. It also prints the changed documentation when it fails (<a href="https://github.com/UCD-SERG/serodynamics/issues/334" class="external-link">#334</a>).</p></li>
 <li><p>Updated <code>.github/copilot-instructions.md</code> so the local <code>rjags</code> install instructions branch by platform, matching what <code>R-CMD-check.yaml</code> and <code>test-coverage.yaml</code> do since <a href="https://github.com/UCD-SERG/serodynamics/issues/308" class="external-link">#308</a>: source builds on macOS/Linux, the binary on Windows. The file previously showed <code>type = "source"</code> for every platform (<a href="https://github.com/UCD-SERG/serodynamics/issues/309" class="external-link">#309</a>).</p></li>
 <li><p>Removed the <code>.ai-config</code> git submodule, its <code>.gitmodules</code> entry, and the scheduled <code>Bump submodule</code> workflow (<a href="https://github.com/UCD-SERG/serodynamics/issues/316" class="external-link">#316</a>). The <code>ai-config</code> Claude Code plugin registered in <code>.claude/settings.json</code> supplies the same corpus without a second copy to keep pinned.</p></li>
 <li><p>Granted <code>pull-requests: write</code> permission to the review dispatch job in <code>claude-code-review.yml</code> (<a href="https://github.com/UCD-SERG/serodynamics/issues/307" class="external-link">#307</a>), allowing acknowledgment comments to post on pull requests without GraphQL permission errors.</p></li>
