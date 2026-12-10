@@ -44,10 +44,10 @@ draw_one_new_individual <- function(draw, call = rlang::caller_env()) {
 
   # Checked here so the error names `prec.par` and points at the caller,
   # rather than surfacing from inside `LaplacesDemon::rmvnp()`.
-  if (
-    !isSymmetric(precision) ||
-      !LaplacesDemon::is.positive.definite(precision)
-  ) {
+  precision_ok <- isSymmetric(precision) &&
+    LaplacesDemon::is.positive.definite(precision)
+  precision_bad <- !precision_ok
+  if (precision_bad) {
     cli::cli_abort(
       "The {.field prec.par} matrix for this draw is not positive definite.",
       call = call

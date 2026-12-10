@@ -45,8 +45,10 @@ draw_new_individual_params <- function(population_params,
     draw_vars, "Population_Parameter", "Parameter", "value"
   )
   
-  missing_vars <- setdiff(required_vars, names(population_params))
-  if (length(missing_vars) > 0L) {
+  present_vars <- names(population_params)
+  missing_vars <- setdiff(required_vars, present_vars)
+  has_missing_vars <- length(missing_vars) > 0L
+  if (has_missing_vars) {
     cli::cli_abort(
       c(
         "{.arg population_params} is missing required column{?s}
@@ -57,12 +59,12 @@ draw_new_individual_params <- function(population_params,
     )
   }
   
-  if (!is.null(n_draws)) {
-    if (
-      !rlang::is_scalar_integerish(n_draws) ||
-        !is.finite(n_draws) ||
-        n_draws < 1
-    ) {
+  sample_draws <- !is.null(n_draws)
+  if (sample_draws) {
+    n_draws_ok <- rlang::is_scalar_integerish(n_draws, finite = TRUE) &&
+      n_draws >= 1
+    n_draws_bad <- !n_draws_ok
+    if (n_draws_bad) {
       cli::cli_abort(
         "{.arg n_draws} must be a single positive integer.",
         call = call
@@ -71,7 +73,8 @@ draw_new_individual_params <- function(population_params,
 
     retained_draws <-
       population_params |>
-      dplyr::distinct(dplyr::pick(dplyr::all_of(draw_vars))) |>
+      dplyr::select(dplyr::all_of(draw_vars)) |>
+      dplyr::distinct() |>
       dplyr::slice_sample(
         n = n_draws,
         by = dplyr::all_of(c("Iso_type", "Stratification"))
