@@ -10,6 +10,15 @@
   sampler.
   Sampling uses `LaplacesDemon::rmvnp()`, which parameterizes the
   multivariate normal by its precision matrix directly.
+* Added a `lint-changed-lines` workflow that lints the lines a pull request
+  adds or changes with the lab's `lms` linters, including the rules against
+  nested function calls and unnamed `if()` conditions (#331).
+
+* The `docs-check` workflow now installs the roxygen2 version that
+  `DESCRIPTION` records in `Config/roxygen2/version`, instead of the newest
+  release, so a new roxygen2 release no longer fails the check on `main` and
+  every pull request. It also prints the changed documentation when it fails
+  (#334).
 
 * Updated `.github/copilot-instructions.md` so the local `rjags` install
   instructions branch by platform, matching what `R-CMD-check.yaml` and
@@ -103,6 +112,9 @@
 * Added a `CLAUDE.md` review-guideline item flagging roxygen doc copy-paste (use `@inheritParams`/`@inheritDotParams`/`@inheritSection` instead) and manual argument relaying (use `...` passthrough instead) (closes #262).
 
 ## New features
+* To support initial value generation in JAGS 5.0.x, the default prior for
+  peak antibody response is slightly less diffuse. The bundled Nepal example
+  fit was regenerated with the new prior, so results based on it can change.
  * Default priors are no longer supplied for `run_serodynamics()`. `prep_priors`
  now takes 4 values for `mu_hyp_param`, `prec_hyp_param` and `omega_param`
  when `decay_type = "exponential"`, and 5 when it is `"power"`.
