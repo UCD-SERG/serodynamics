@@ -2,6 +2,14 @@
 
 ## Internal
 
+* Added `draw_new_individual_params()` and its helpers
+  `draw_one_new_individual()` and `rebuild_prec_matrix()` (#302).
+  These draw kinetic parameters for a hypothetical new individual from the
+  fitted population distribution `MVN(mu.par, solve(prec.par))` after the
+  model is fit, rather than from a synthetic all-missing subject inside the
+  sampler.
+  Sampling uses `LaplacesDemon::rmvnp()`, which parameterizes the
+  multivariate normal by its precision matrix directly.
 * Added a `lint-changed-lines` workflow that lints the lines a pull request
   adds or changes with the lab's `lms` linters, including the rules against
   nested function calls and unnamed `if()` conditions (#331).
