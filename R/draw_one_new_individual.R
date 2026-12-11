@@ -50,6 +50,7 @@ draw_one_new_individual <- function(draw, call = rlang::caller_env()) {
   if (precision_bad) {
     cli::cli_abort(
       "The {.field prec.par} matrix for this draw is not positive definite.",
+      class = "draw_one_new_individual_not_positive_definite_error",
       call = call
     )
   }

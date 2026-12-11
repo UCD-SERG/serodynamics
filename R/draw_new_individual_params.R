@@ -49,12 +49,14 @@ draw_new_individual_params <- function(population_params,
   missing_vars <- setdiff(required_vars, present_vars)
   has_missing_vars <- length(missing_vars) > 0L
   if (has_missing_vars) {
+    missing_msg <- c(
+      "{.arg population_params} is missing required column{?s}
+       {.field {missing_vars}}.",
+      "i" = "Was the model fit with {.code with_pop_params = TRUE}?"
+    )
     cli::cli_abort(
-      c(
-        "{.arg population_params} is missing required column{?s}
-         {.field {missing_vars}}.",
-        "i" = "Was the model fit with {.code with_pop_params = TRUE}?"
-      ),
+      missing_msg,
+      class = "draw_new_individual_params_missing_columns_error",
       call = call
     )
   }
@@ -67,17 +69,19 @@ draw_new_individual_params <- function(population_params,
     if (n_draws_bad) {
       cli::cli_abort(
         "{.arg n_draws} must be a single positive integer.",
+        class = "draw_new_individual_params_invalid_n_draws_error",
         call = call
       )
     }
 
+    group_vars <- c("Iso_type", "Stratification")
     retained_draws <-
       population_params |>
       dplyr::select(dplyr::all_of(draw_vars)) |>
       dplyr::distinct() |>
       dplyr::slice_sample(
         n = n_draws,
-        by = dplyr::all_of(c("Iso_type", "Stratification"))
+        by = dplyr::all_of(group_vars)
       )
     
     population_params <-
@@ -85,15 +89,15 @@ draw_new_individual_params <- function(population_params,
       dplyr::semi_join(retained_draws, by = draw_vars)
   }
   
+  # `group_modify()` passes each draw's rows, without the grouping columns,
+  # to the lambda, and adds the grouping columns back to its output.
   new_individual_params <-
     population_params |>
-    dplyr::reframe(
-      draw_one_new_individual(
-        dplyr::pick("Parameter", "Population_Parameter", "value"),
-        call = call
-      ),
-      .by = dplyr::all_of(draw_vars)
-    )
+    dplyr::group_by(dplyr::across(dplyr::all_of(draw_vars))) |>
+    dplyr::group_modify(
+      \(draw, keys) draw_one_new_individual(draw, call = call)
+    ) |>
+    dplyr::ungroup()
   
   return(new_individual_params)
 }

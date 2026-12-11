@@ -28,8 +28,9 @@ rebuild_prec_matrix <- function(rows,
   
   if (wrong_row_count) {
     cli::cli_abort(
-      "Expected {.val {n_par^2}} {.field prec.par} entries
-       but found {.val {nrow(rows)}}.",
+      "Expected {.val {n_cells}} {.field prec.par} entries
+       but found {.val {n_rows}}.",
+      class = "rebuild_prec_matrix_wrong_count_error",
       call = call
     )
   }
@@ -40,13 +41,15 @@ rebuild_prec_matrix <- function(rows,
   malformed <- n_label_parts != 2L
   any_malformed <- any(malformed)
   if (any_malformed) {
+    malformed_msg <- c(
+      "Could not split {.val {sum(malformed)}} {.field prec.par}
+       label{?s} into two parameter names.",
+      "i" = "First offending label:
+             {.val {rows$Parameter[malformed][1]}}."
+    )
     cli::cli_abort(
-      c(
-        "Could not split {.val {sum(malformed)}} {.field prec.par}
-         label{?s} into two parameter names.",
-        "i" = "First offending label:
-               {.val {rows$Parameter[malformed][1]}}."
-      ),
+      malformed_msg,
+      class = "rebuild_prec_matrix_malformed_label_error",
       call = call
     )
   }
@@ -66,6 +69,7 @@ rebuild_prec_matrix <- function(rows,
     cli::cli_abort(
       "Some {.field prec.par} labels name parameters
        absent from {.field mu.par}.",
+      class = "rebuild_prec_matrix_unknown_parameter_error",
       call = call
     )
   }
@@ -76,6 +80,7 @@ rebuild_prec_matrix <- function(rows,
   if (has_repeated_cell) {
     cli::cli_abort(
       "Each {.field prec.par} cell must appear exactly once.",
+      class = "rebuild_prec_matrix_repeated_cell_error",
       call = call
     )
   }
