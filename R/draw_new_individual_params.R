@@ -24,8 +24,11 @@
 #'   as attached to the output of [run_serodynamics()]
 #'   when `with_pop_params = TRUE`.
 #' @param n_draws Optional number of posterior draws to use
-#'   from each isotype and stratification group,
+#'   from each stratification group,
 #'   chosen at random with [dplyr::slice_sample()].
+#'   Every isotype keeps the same draws,
+#'   so a new individual's isotypes can be joined by draw.
+#'   A group with fewer than `n_draws` draws keeps all of them.
 #'   Call [set.seed()] first for a reproducible subset.
 #'   The default uses every draw.
 #' @param call The calling environment, for error reporting.
@@ -44,7 +47,7 @@ draw_new_individual_params <- function(population_params,
   required_vars <- c(
     draw_vars, "Population_Parameter", "Parameter", "value"
   )
-  
+
   present_vars <- names(population_params)
   missing_vars <- setdiff(required_vars, present_vars)
   has_missing_vars <- length(missing_vars) > 0L
@@ -60,7 +63,7 @@ draw_new_individual_params <- function(population_params,
       call = call
     )
   }
-  
+
   sample_draws <- !is.null(n_draws)
   if (sample_draws) {
     n_draws_ok <- rlang::is_scalar_integerish(n_draws, finite = TRUE) &&
@@ -74,21 +77,20 @@ draw_new_individual_params <- function(population_params,
       )
     }
 
-    group_vars <- c("Iso_type", "Stratification")
+    # Sampling within each stratification, not each isotype,
+    # keeps the same draws for every isotype.
+    key_vars <- c("Iteration", "Chain", "Stratification")
     retained_draws <-
       population_params |>
-      dplyr::select(dplyr::all_of(draw_vars)) |>
+      dplyr::select(dplyr::all_of(key_vars)) |>
       dplyr::distinct() |>
-      dplyr::slice_sample(
-        n = n_draws,
-        by = dplyr::all_of(group_vars)
-      )
-    
+      dplyr::slice_sample(n = n_draws, by = "Stratification")
+
     population_params <-
       population_params |>
-      dplyr::semi_join(retained_draws, by = draw_vars)
+      dplyr::semi_join(retained_draws, by = key_vars)
   }
-  
+
   # `group_modify()` passes each draw's rows, without the grouping columns,
   # to the lambda, and adds the grouping columns back to its output.
   new_individual_params <-
@@ -98,6 +100,6 @@ draw_new_individual_params <- function(population_params,
       \(draw, keys) draw_one_new_individual(draw, call = call)
     ) |>
     dplyr::ungroup()
-  
+
   return(new_individual_params)
 }

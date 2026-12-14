@@ -25,7 +25,7 @@ rebuild_prec_matrix <- function(rows,
   n_cells <- n_par^2
   n_rows <- nrow(rows)
   wrong_row_count <- n_rows != n_cells
-  
+
   if (wrong_row_count) {
     cli::cli_abort(
       "Expected {.val {n_cells}} {.field prec.par} entries
@@ -34,9 +34,9 @@ rebuild_prec_matrix <- function(rows,
       call = call
     )
   }
-  
+
   label_parts <- strsplit(rows$Parameter, ", ", fixed = TRUE)
-  
+
   n_label_parts <- lengths(label_parts)
   malformed <- n_label_parts != 2L
   any_malformed <- any(malformed)
@@ -53,7 +53,7 @@ rebuild_prec_matrix <- function(rows,
       call = call
     )
   }
-  
+
   label_names <- unlist(label_parts)
   label_positions <- match(label_names, par_names)
   # Each label contributes its row name, then its column name.
@@ -63,7 +63,7 @@ rebuild_prec_matrix <- function(rows,
   col_position <- label_positions[!is_row_name]
   # Column-major position of each label's cell in the matrix.
   cell_position <- row_position + n_par * (col_position - 1L)
-  
+
   has_unknown_name <- anyNA(cell_position)
   if (has_unknown_name) {
     cli::cli_abort(
@@ -73,7 +73,7 @@ rebuild_prec_matrix <- function(rows,
       call = call
     )
   }
-  
+
   # The count check above cannot catch a repeated cell,
   # which would leave another cell of the matrix unfilled.
   has_repeated_cell <- anyDuplicated(cell_position) > 0L
@@ -84,13 +84,13 @@ rebuild_prec_matrix <- function(rows,
       call = call
     )
   }
-  
+
   # The checks above make `cell_position` cover every cell exactly once,
   # so sorting by it puts `value` in the order `matrix()` fills.
   fill_order <- order(cell_position)
   ordered_values <- rows$value[fill_order]
   par_dimnames <- list(par_names, par_names)
   precision <- matrix(ordered_values, nrow = n_par, dimnames = par_dimnames)
-  
+
   return(precision)
 }

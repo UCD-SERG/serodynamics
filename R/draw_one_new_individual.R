@@ -49,7 +49,8 @@ draw_one_new_individual <- function(draw, call = rlang::caller_env()) {
   precision_bad <- !precision_ok
   if (precision_bad) {
     cli::cli_abort(
-      "The {.field prec.par} matrix for this draw is not positive definite.",
+      "The {.field prec.par} matrix for this draw
+       is not symmetric positive definite.",
       class = "draw_one_new_individual_not_positive_definite_error",
       call = call
     )
