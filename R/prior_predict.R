@@ -151,10 +151,7 @@ prior_predict <- function(
                      shape = draws$shape[i], decay_type = "power")
       # Simulated observations on the log scale
       if (noise) {
-        if (any(!is.finite(antibody)) || any(antibody <= 0)) {
-          cli::cli_abort("Observation noise requires positive, finite
-            antibody trajectories.")
-        }
+        antibody[!is.finite(antibody) | antibody <= 0] <- NA_real_
         antibody <- exp(log(antibody) + 
                           stats::rnorm(length(tt), mean = 0, 
                                        sd = draws$sigma_logy[i]))

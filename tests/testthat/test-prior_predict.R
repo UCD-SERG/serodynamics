@@ -214,15 +214,27 @@ test_that("Omitting inputs for errors", {
     n = 0.5
   ) |>
     expect_error("`n` must be a positive")
-  
-  prior_predict(
+})
+
+test_that("prior_predict omits points where log-scale noise is undefined", {
+  priors <- list(
     mu_hyp_param = c(2.54, 2.54, 1, -2, -3),
     prec_hyp_param = rep(0.01, 5),
     omega_param = c(1, 50, 1, 10, 1),
     wishdf_param = 20,
     prec_logy_hyp_param = c(4, 1),
-    n = 50, 
-    noise = TRUE
-  ) |>
-    expect_error("Observation noise requires positive")
+    n = 50
+  )
+  latent <- withr::with_seed(1, do.call(prior_predict, priors))
+  expect_true(any(latent$plot_data$antibody == 0))
+
+  expect_warning(
+    observed <- withr::with_seed(1, do.call(prior_predict, c(priors, noise = TRUE))),
+    "prior-predictive values were non-finite and omitted from the plot"
+  )
+  valid <- is.finite(latent$plot_data$antibody) & latent$plot_data$antibody > 0
+  expect_identical(observed$draws, latent$draws)
+  expect_equal(observed$plot_data$draw, latent$plot_data$draw[valid])
+  expect_equal(observed$plot_data$time, latent$plot_data$time[valid])
+  expect_true(all(is.finite(observed$plot_data$antibody)))
 })
