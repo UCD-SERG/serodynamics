@@ -9,11 +9,13 @@ draw_prior_predictive <- function(pr, n = 10000) {
   n_params <- pr$n_params
 
   # Extract prepared prior parameters
-  mu_hyp <- as.numeric(pr$mu.hyp[1, ])
-  prec_hyp <- pr$prec.hyp[1, , ]
-  omega <- pr$omega[1, , ]
+  mu_hyp <- pr$mu.hyp[1, ] # nolint
+  mu_hyp <- as.numeric(mu_hyp)
+  prec_hyp <- pr$prec.hyp[1, , ] # nolint
+  omega <- pr$omega[1, , ] # nolint
   wishdf <- as.numeric(pr$wishdf)
-  prec_logy_hyp <- as.numeric(pr$prec.logy.hyp[1, ])
+  prec_logy_hyp <- pr$prec.logy.hyp[1, ] # nolint
+  prec_logy_hyp <- as.numeric(prec_logy_hyp)
   
   # Precision to covariance
   mu_cov <- solve(prec_hyp)
@@ -37,17 +39,19 @@ draw_prior_predictive <- function(pr, n = 10000) {
     )
     
     # Between-individual precision matrix
-    prec_i <- stats::rWishart(
+    prec_draw <- stats::rWishart(
       n = 1,
       df = wishdf,
       Sigma = wishart_scale
-    )[, , 1]
+    )
+    prec_i <- prec_draw[, , 1] # nolint
+    individual_cov <- solve(prec_i)
     
     # Individual latent parameters
-    par_draws[i, ] <- MASS::mvrnorm(
+    par_draws[i, ] <- MASS::mvrnorm( # nolint
       n = 1,
       mu = mu_i,
-      Sigma = solve(prec_i)
+      Sigma = individual_cov
     )
   }
   
@@ -61,20 +65,21 @@ draw_prior_predictive <- function(pr, n = 10000) {
   sigma_logy <- sqrt(1 / prec_logy)
   
   # Transform to biological parameters
-  y0 <- exp(par_draws[, 1])
-  change_y <- exp(par_draws[, 2])
+  y0 <- exp(par_draws[, 1]) # nolint
+  change_y <- exp(par_draws[, 2]) # nolint
   y1 <- y0 + change_y
-  t1 <- exp(par_draws[, 3])
-  alpha <- exp(par_draws[, 4])
-  shape <- 1 + exp(par_draws[, 5])
+  t1 <- exp(par_draws[, 3]) # nolint
+  alpha <- exp(par_draws[, 4]) # nolint
+  shape <- 1 + exp(par_draws[, 5]) # nolint
   
   # Stable computation of beta
   beta <- (
     log1p(change_y / y0)
   ) / t1
   
-  data.frame(
-    draw = seq_len(n),
+  draw_ids <- seq_len(n)
+  tibble::tibble(
+    draw = draw_ids,
     y0 = y0,
     y1 = y1,
     t1 = t1,
@@ -82,5 +87,6 @@ draw_prior_predictive <- function(pr, n = 10000) {
     shape = shape,
     beta = beta,
     sigma_logy = sigma_logy
-  )
+  ) |>
+    as.data.frame()
 }

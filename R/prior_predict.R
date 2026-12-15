@@ -109,27 +109,33 @@ prior_predict <- function(
   ## Parameter summaries
   ## ---------------------------------------------------------
   model_parameters <- c("y0", "y1", "t1", "alpha", "shape")
-  prior_summary <- do.call(rbind,
-                           lapply(model_parameters, function(param) {
-                             qs <- stats::quantile(draws[[param]], 
-                                                   probs = c(0.025, 0.5, 0.975),
-                                                   na.rm = TRUE, names = FALSE)
-                             data.frame(parameter = param, q2.5 = qs[1], 
-                                        median = qs[2], 
-                                        q97.5 = qs[3], row.names = NULL)
-                           }))
+  summary_rows <- lapply(model_parameters, function(param) {
+    probs <- c(0.025, 0.5, 0.975)
+    qs <- stats::quantile(
+      draws[[param]], probs = probs, na.rm = TRUE, names = FALSE
+    )
+    tibble::tibble(parameter = param, q2.5 = qs[1], median = qs[2],
+                   q97.5 = qs[3])
+  })
+  prior_summary <- dplyr::bind_rows(summary_rows) |>
+    as.data.frame()
   ## ---------------------------------------------------------
   ## Plot parameter densities
   ## ---------------------------------------------------------
-  if (type == "density") {
-    density_data <- data.frame(parameter = rep(model_parameters, each = n),
-                               value = unlist(draws[model_parameters], 
-                                              use.names = FALSE))
-    plot <- ggplot2::ggplot(density_data,
-                            ggplot2::aes(x = .data$value)) +
+  plot_density <- type == "density"
+  if (plot_density) {
+    parameter <- rep(model_parameters, each = n)
+    parameter_values <- draws[model_parameters]
+    value <- unlist(parameter_values, use.names = FALSE)
+    density_data <- tibble::tibble(parameter = parameter, value = value) |>
+      as.data.frame()
+    density_label <- "Density"
+    plot <- density_data |>
+      ggplot2::ggplot() +
+      ggplot2::aes(x = .data$value) +
       ggplot2::geom_density() +
       ggplot2::facet_wrap(~parameter, scales = "free") +
-      ggplot2::labs(x = NULL, y = "Density", 
+      ggplot2::labs(x = NULL, y = density_label,
                     title = "Prior parameter distributions") +
       ggplot2::theme_bw()
     if (log_x) {
@@ -142,48 +148,52 @@ prior_predict <- function(
   # ---------------------------------------------------------
   # Prior predictive antibody curves
   # ---------------------------------------------------------
-  if (type == "curves") {
-    curve_data <- lapply(seq_len(n), function(i) {
-      tt <- time
-      # Generate biological trajectory
-      antibody <- ab(t = tt, y0 = draws$y0[i], y1 = draws$y1[i], 
-                     t1 = draws$t1[i], alpha = draws$alpha[i], 
+  plot_curves <- type == "curves"
+  if (plot_curves) {
+    draw_ids <- seq_len(n)
+    n_times <- length(time)
+    curves <- lapply(draw_ids, function(i) {
+      antibody <- ab(t = time, y0 = draws$y0[i], y1 = draws$y1[i],
+                     t1 = draws$t1[i], alpha = draws$alpha[i],
                      shape = draws$shape[i], decay_type = "power")
       # Simulated observations on the log scale
       if (noise) {
         antibody[!is.finite(antibody) | antibody <= 0] <- NA_real_
-        antibody <- exp(log(antibody) + 
-                          stats::rnorm(length(tt), mean = 0, 
-                                       sd = draws$sigma_logy[i]))
+        log_error <- stats::rnorm(n_times, mean = 0, sd = draws$sigma_logy[i])
+        antibody <- exp(log(antibody) + log_error)
       }
-      data.frame(draw = i, time = tt, antibody = antibody)
+      tibble::tibble(draw = i, time = time, antibody = antibody)
     })
-    curve_data <- do.call(rbind, curve_data)
+    curve_data <- dplyr::bind_rows(curves)
     finite <- is.finite(curve_data$antibody)
     n_omitted <- sum(!finite)
-    if (n_omitted > 0) {
-      cli::cli_warn(paste(
+    omit_points <- n_omitted > 0
+    if (omit_points) {
+      warning_text <- paste(
         "{n_omitted} prior-predictive value{?s} {?was/were}",
         "non-finite and omitted from the plot."
-      ))
-      curve_data <- curve_data[finite, , drop = FALSE]
+      )
+      cli::cli_warn(warning_text)
+      curve_data <- dplyr::filter(curve_data, is.finite(.data$antibody))
     }
-    
-    plot <- ggplot2::ggplot(curve_data, 
-                            ggplot2::aes(x = .data$time, y = .data$antibody, 
-                                         group = .data$draw)) +
+
+    time_label <- "Time"
+    antibody_label <- "Antibody level"
+    title <- if (noise) {
+      "Prior predictive observations"
+    } else {
+      "Prior biological trajectories"
+    }
+    plot <- curve_data |>
+      ggplot2::ggplot() +
+      ggplot2::aes(x = .data$time, y = .data$antibody, group = .data$draw) +
       ggplot2::geom_line(alpha = 0.08) +
-      ggplot2::labs(x = "Time", y = "Antibody level", title = if (noise) {
-        "Prior predictive observations"
-      } else {
-        "Prior biological trajectories"
-      }
-      ) +
+      ggplot2::labs(x = time_label, y = antibody_label, title = title) +
       ggplot2::theme_bw()
     if (log_y) {
       plot <- plot + ggplot2::scale_y_log10()
     }
-    plot_data <- curve_data
+    plot_data <- as.data.frame(curve_data)
   }
   
   # ---------------------------------------------------------
