@@ -14,28 +14,27 @@ model {
     # `nsmpl` is the number of observations per `subject` 
    for(obs in 1:nsmpl[subj]) {
       
-     # this is `log(y(t))` in the paper, before Gaussian noise is added
-     mu.logy[subj, obs, cur_antigen_iso] <- ifelse(
-        
-        # `step(x)` returns 1 if x >= 0;
-        # here we are determining which phase of infection we are in; 
-        # active or recovery;
-        # `smpl.t` is the time when the blood sample was collected, 
-        # relative to estimated start of infection;
-        # so we are determining whether the current observation is after `t1` 
-        # the time when the active infection ended.
-        step(t1[subj,cur_antigen_iso] - smpl.t[subj,obs]), 
-        
-        ## active infection period:
-        # this is equation 15, case t <= t_1, but on a logarithmic scale
-        log(y0[subj,cur_antigen_iso]) + (beta[subj,cur_antigen_iso] * smpl.t[subj,obs]),
-        
-        ## recovery period (exponential decay):
-        # log(y1) - alpha * (t - t1)
-        # this is log(y1 * exp(-alpha * (t - t1))) on log scale
-        log(y1[subj, cur_antigen_iso]) - 
-        alpha[subj, cur_antigen_iso] * 
-        (smpl.t[subj, obs] - t1[subj, cur_antigen_iso]))
+     # `smpl.t` is the time when the blood sample was collected,
+     # relative to the estimated start of infection.
+     # Split it into the time spent in each phase:
+     # the active infection lasts until `t1`, and recovery starts there.
+     t.active[subj, obs, cur_antigen_iso] <-
+       min(smpl.t[subj,obs], t1[subj,cur_antigen_iso])
+     t.recovery[subj, obs, cur_antigen_iso] <-
+       max(smpl.t[subj,obs] - t1[subj,cur_antigen_iso], 0)
+
+     # this is `log(y(t))` in the paper, before Gaussian noise is added,
+     # written as the sum of what each phase contributes instead of as a
+     # piecewise `ifelse()`, to match `model.jags` (#320).
+     mu.logy[subj, obs, cur_antigen_iso] <-
+
+        ## active infection period: at `t = t1` this reaches `log(y1)`
+        log(y0[subj,cur_antigen_iso]) +
+        beta[subj,cur_antigen_iso] * t.active[subj, obs, cur_antigen_iso] -
+
+        ## recovery period (exponential decay), relative to `log(y1)`:
+        # `log(y1 * exp(-alpha * (t - t1))) - log(y1)`; 0 when `t <= t1`
+        alpha[subj,cur_antigen_iso] * t.recovery[subj, obs, cur_antigen_iso]
      
      # we are fitting a loglinear model: log(Y) ~ N(mu, sigma^2)
      # this is the likelihood
