@@ -29,8 +29,9 @@ test_that("model.jags initializes when an observation precedes a late t1", {
   # negative.
   par_dims <- c(longdata$nsubj, longdata$n_antigen_isos, 5L)
   par_init <- array(0, dim = par_dims)
-  par_init[, , 3] <- 5
-  par_init[, , 4] <- 2
+  # `par_init` is an array, not a data frame, so base `[` is the right tool.
+  par_init[, , 3] <- 5 # nolint: base_subset_linter.
+  par_init[, , 4] <- 2 # nolint: base_subset_linter.
   inits <- list(par = par_init)
 
   model_file <- serodynamics_example("model.jags")
