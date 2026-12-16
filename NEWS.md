@@ -1,5 +1,15 @@
 # serodynamics (development version)
 
+## Bug fixes
+
+* `run_serodynamics()` with the default power-decay model no longer fails at
+  JAGS initialization with "Invalid parent values" when a sample was
+  collected before the end of the active infection (`t1`).
+  JAGS evaluates both branches of the model's `ifelse()`,
+  so the unused recovery branch could take the log of a negative number;
+  `model.jags` now floors `t - t1` at 0 in that branch,
+  which leaves the fitted model unchanged (#320).
+
 ## Internal
 
 * Added a `lint-changed-lines` workflow that lints the lines a pull request

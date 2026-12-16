@@ -46,8 +46,14 @@ model {
                  # alpha is `nu` in Teunis 2016; the "decay rate" parameter
                 alpha[subj,cur_antigen_iso] *
                  
-                 # this is `t - t_1`
-                 (smpl.t[subj,obs] - t1[subj,cur_antigen_iso])))
+                 # this is `t - t_1`, floored at 0.
+                 # JAGS evaluates both branches of `ifelse()`, so without
+                 # the floor an observation before `t1` can put a negative
+                 # number inside `log()` in this unused branch, and JAGS
+                 # stops with "Invalid parent values" (#320).
+                 # The floor never changes the selected branch's value,
+                 # because this branch is only used when `t > t1`.
+                 max(smpl.t[subj,obs] - t1[subj,cur_antigen_iso], 0)))
      
      # we are fitting a loglinear model: log(Y) ~ N(mu, sigma^2)
      # this is the likelihood
