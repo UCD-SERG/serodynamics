@@ -25,8 +25,8 @@ test_that("model.jags initializes when an observation precedes a late t1", {
   model_data <- c(longdata, priors)
 
   # t1 = exp(5), about 148 days, is later than every first sample;
-  # alpha = exp(2) and shape = 2 then make the unfloored recovery term
-  # negative.
+  # alpha = exp(2) and shape = 2 then made the old recovery branch's
+  # `log()` argument negative.
   par_dims <- c(longdata$nsubj, longdata$n_antigen_isos, 5L)
   par_init <- array(0, dim = par_dims)
   # `par_init` is an array, not a data frame, so base `[` is the right tool.

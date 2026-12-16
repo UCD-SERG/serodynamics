@@ -6,9 +6,12 @@
   JAGS initialization with "Invalid parent values" when a sample was
   collected before the end of the active infection (`t1`).
   JAGS evaluates both branches of the model's `ifelse()`,
-  so the unused recovery branch could take the log of a negative number;
-  `model.jags` now floors `t - t1` at 0 in that branch,
-  which leaves the fitted model unchanged (#320).
+  so the unused recovery branch could take the log of a negative number.
+  `model.jags` and `model_exp.jags` now write the mean as the sum of the
+  active phase over `min(t, t1)` and the recovery phase over
+  `max(t - t1, 0)`, with no `ifelse()`.
+  This gives the same values (to rounding error) and the same sampling speed,
+  and its `log()` argument is at least 1 for every parameter value (#320).
 
 ## Internal
 
