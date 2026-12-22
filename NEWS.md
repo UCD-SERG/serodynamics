@@ -2,6 +2,14 @@
 
 ## Bug fixes
 
+* serodynamics now requires R 4.3.0 or later.
+  On older versions of R with ggplot2 4.0.0 or later, loading serodynamics
+  broke `+` for ggplot2 plots, which failed with
+  `non-numeric argument to binary operator` (#315).
+  serodynamics loads `ggmcmc`, which loads `GGally`, and the last `GGally`
+  release for those versions of R defines a `+` method that conflicts with the
+  one in ggplot2 4.
+
 * `run_serodynamics()` with the default power-decay model no longer fails at
   JAGS initialization with "Invalid parent values" when a sample was
   collected before the end of the active infection (`t1`).
@@ -14,6 +22,13 @@
   and its `log()` argument is at least 1 for every parameter value (#320).
 
 ## Internal
+
+* Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
+  and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
+  version of R (#315).
+
+* The `copilot-setup-steps` workflow now installs JAGS 5, which current
+  releases of `rjags` require (#338).
 
 * Added a `lint-changed-lines` workflow that lints the lines a pull request
   adds or changes with the lab's `lms` linters, including the rules against
