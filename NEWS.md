@@ -16,6 +16,9 @@
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).
 
+* The `copilot-setup-steps` workflow now installs JAGS 5, which current
+  releases of `rjags` require (#338).
+
 * Added a `lint-changed-lines` workflow that lints the lines a pull request
   adds or changes with the lab's `lms` linters, including the rules against
   nested function calls and unnamed `if()` conditions (#331).

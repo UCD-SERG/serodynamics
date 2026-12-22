@@ -8,7 +8,7 @@
 #
 # This workflow aligns with the setup requirements documented in .github/copilot-instructions.md:
 # - R version >= 4.3.0 (as specified in DESCRIPTION)
-# - JAGS 4.3.1 system library and R interface
+# - JAGS 5 system library and R interface
 # - All package dependencies (Imports, Suggests, and development needs)
 
 name: "Copilot Setup Steps"
@@ -61,11 +61,10 @@ jobs:
             libjpeg-dev
       
       # Install JAGS (Just Another Gibbs Sampler) - REQUIRED for this package
-      # Version 4.3.1 as documented in .github/copilot-instructions.md
+      # Current rjags requires JAGS 5, and Ubuntu packages only JAGS 4,
+      # so use the same action as R-CMD-check.yaml
       - name: Install JAGS
-        run: |
-          sudo apt-get install -y jags
-          echo "JAGS installed successfully"
+        uses: ./.github/actions/setup-jags
       
       # Set up pandoc for documentation
       - name: Set up Pandoc

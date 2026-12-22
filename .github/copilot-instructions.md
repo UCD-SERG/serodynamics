@@ -39,7 +39,7 @@ The repository includes a **`.github/workflows/copilot-setup-steps.yml`** workfl
 The copilot-setup-steps.yml workflow:
 
 1. **Installs system dependencies**: All required Ubuntu packages for R package development (libcurl, libssl, libxml2, graphics libraries, etc.)
-2. **Installs JAGS 4.3.1**: The required Bayesian MCMC system library
+2. **Installs JAGS 5**: The required Bayesian MCMC system library, through `.github/actions/setup-jags`
 3. **Sets up R (>= 4.3.0)**: Installs the R release version that meets the package's minimum requirement
 4. **Installs R package dependencies**: All Imports, Suggests, and development dependencies from DESCRIPTION
 5. **Verifies installation**: Runs comprehensive checks to ensure JAGS and R are properly configured
