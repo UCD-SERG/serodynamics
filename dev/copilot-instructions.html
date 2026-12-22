@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">serodynamics</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9028</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9029</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,7 +54,7 @@
 <li>
 <strong>Size</strong>: ~121MB, ~209 files, ~76 R source files, ~1,664 lines of R code</li>
 <li>
-<strong>Language</strong>: R (&gt;= 4.1.0)</li>
+<strong>Language</strong>: R (&gt;= 4.3.0)</li>
 <li>
 <strong>Key Dependencies</strong>: runjags, rjags, JAGS 4.3.1, serocalculator, ggmcmc, dplyr, ggplot2</li>
 <li>
@@ -76,9 +76,10 @@
 <ol style="list-style-type: decimal"><li>
 <strong>Installs system dependencies</strong>: All required Ubuntu packages for R package development (libcurl, libssl, libxml2, graphics libraries, etc.)</li>
 <li>
-<strong>Installs JAGS 4.3.1</strong>: The required Bayesian MCMC system library</li>
+<strong>Installs JAGS 5</strong>: The required Bayesian MCMC system library, through <code>.github/actions/setup-jags</code>
+</li>
 <li>
-<strong>Sets up R (&gt;= 4.1.0)</strong>: Installs the R release version that meets the package’s minimum requirement</li>
+<strong>Sets up R (&gt;= 4.3.0)</strong>: Installs the R release version that meets the package’s minimum requirement</li>
 <li>
 <strong>Installs R package dependencies</strong>: All Imports, Suggests, and development dependencies from DESCRIPTION</li>
 <li>
@@ -100,7 +101,7 @@
 <ul><li>
 <strong>Purpose</strong>: Configures the Copilot agent’s environment for development work, not for CI testing</li>
 <li>
-<strong>Scope</strong>: Runs on ubuntu-latest only, while CI workflows test on multiple platforms (Ubuntu, macOS, Windows) and R versions (release, devel, oldrel-1)</li>
+<strong>Scope</strong>: Runs on ubuntu-latest only, while CI workflows test on multiple platforms (Ubuntu, macOS, Windows) and R versions (release, devel, oldrel-1, and 4.3, the oldest supported version)</li>
 <li>
 <strong>Alignment</strong>: Uses the same JAGS installation and R setup approach as the R-CMD-check.yaml workflow, ensuring consistency</li>
 <li>
@@ -113,7 +114,7 @@
 <strong>JAGS verification</strong>: Checks system JAGS command availability, R interface package versions (rjags, runjags), and runs <code><a href="https://rdrr.io/pkg/runjags/man/testjags.html" class="external-link">runjags::testjags()</a></code>
 </li>
 <li>
-<strong>R version check</strong>: Ensures R &gt;= 4.1.0 requirement is met</li>
+<strong>R version check</strong>: Ensures R &gt;= 4.3.0 requirement is met</li>
 <li>
 <strong>Package verification</strong>: Lists key installed packages (devtools, rjags, runjags, rcmdcheck, lintr, spelling, testthat)</li>
 </ul></div>
@@ -139,7 +140,7 @@
 <h3 id="alternative-quick-start-with-docker">Alternative: Quick Start with Docker<a class="anchor" aria-label="anchor" href="#alternative-quick-start-with-docker"></a></h3>
 <p><strong>If you prefer manual Docker setup</strong>, you can use the rocker/verse Docker image which includes R, RStudio, tidyverse, TeX, and many common R packages pre-installed.</p>
 <p>To use Docker:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Pull the rocker/verse image (includes R &gt;= 4.1.0, tidyverse, devtools, and more)</span></span>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Pull the rocker/verse image (includes R &gt;= 4.3.0, tidyverse, devtools, and more)</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">docker</span> pull rocker/verse:latest</span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
 <span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Run container with repository mounted</span></span>
@@ -169,8 +170,8 @@
 <h3 id="r-installation-and-development-dependencies-required">R Installation and Development Dependencies (REQUIRED)<a class="anchor" aria-label="anchor" href="#r-installation-and-development-dependencies-required"></a></h3>
 <p><strong>ALWAYS install R and all development dependencies when starting work on a pull request.</strong> This ensures you avoid issues caused by missing dependencies or environment misconfiguration during the development process.</p>
 <div class="section level4">
-<h4 id="installing-r--410">Installing R (&gt;= 4.1.0)<a class="anchor" aria-label="anchor" href="#installing-r--410"></a></h4>
-<p>The package requires R version 4.1.0 or higher. Install R for your platform:</p>
+<h4 id="installing-r--430">Installing R (&gt;= 4.3.0)<a class="anchor" aria-label="anchor" href="#installing-r--430"></a></h4>
+<p>The package requires R version 4.3.0 or higher. Install R for your platform:</p>
 <ul><li>
 <p><strong>Ubuntu/Linux</strong>:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Add CRAN repository for latest R version</span></span>
@@ -369,7 +370,7 @@
 <div class="section level2">
 <h2 id="continuous-integration-ci-checks">Continuous Integration (CI) Checks<a class="anchor" aria-label="anchor" href="#continuous-integration-ci-checks"></a></h2>
 <p>The following workflows run on every PR. <strong>All must pass</strong> for merge:</p>
-<ol style="list-style-type: decimal"><li><p><strong>R-CMD-check.yaml</strong>: Runs R CMD check on Ubuntu (release, devel, oldrel-1), macOS (release), and Windows (release). Installs JAGS on all platforms. Fails on any NOTE. Build args include <code>--no-manual</code> and <code>--compact-vignettes=gs+qpdf</code>. (~10-15 min)</p></li>
+<ol style="list-style-type: decimal"><li><p><strong>R-CMD-check.yaml</strong>: Runs R CMD check on Ubuntu (release, devel, oldrel-1, and 4.3, the oldest supported version), macOS (release), and Windows (release). Installs JAGS on all platforms. Fails on any NOTE. Build args include <code>--no-manual</code> and <code>--compact-vignettes=gs+qpdf</code>. (~10-15 min)</p></li>
 <li><p><strong>lint-changed-files.yaml</strong>: Lints only files changed in the PR using lintr with custom <code>.lintr.R</code> config. Fails if <code>LINTR_ERROR_ON_LINT=true</code> and lints found. (~2-3 min)</p></li>
 <li><p><strong>test-coverage.yaml</strong>: Runs on macOS, generates code coverage via covr, uploads to Codecov. Creates JUnit test reports. (~5-10 min)</p></li>
 <li><p><strong>check-spelling.yaml</strong>: Spell checks using spelling package. (~1-2 min)</p></li>
@@ -644,7 +645,7 @@
 <h2 id="trust-these-instructions">Trust These Instructions<a class="anchor" aria-label="anchor" href="#trust-these-instructions"></a></h2>
 <p>These instructions have been validated against the actual repository structure, workflows, and configuration files. When making changes:</p>
 <ol style="list-style-type: decimal"><li>
-<strong>ALWAYS</strong> install R (&gt;= 4.1.0) and all development dependencies when starting work on a PR</li>
+<strong>ALWAYS</strong> install R (&gt;= 4.3.0) and all development dependencies when starting work on a PR</li>
 <li>
 <strong>ALWAYS</strong> ensure JAGS is installed before any build/test operations</li>
 <li>
