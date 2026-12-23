@@ -10,6 +10,10 @@
   release for those versions of R defines a `+` method that conflicts with the
   one in ggplot2 4.
 
+* `plot_trace()` now returns one plot per stratum when a single
+  antigen-isotype is plotted across several strata. Previously it returned
+  only the first stratum's plot (#249).
+
 * The `data` argument of `run_serodynamics()` is now documented,
   including the columns it must contain (#97).
 
