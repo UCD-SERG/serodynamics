@@ -9,12 +9,26 @@
 #'  running `run_serodynamics`. The antibody dynamic curve includes the 
 #'  following parameters:
 #'  - y0 = baseline antibody concentration
-#'  - y1 = peak antibody concentration
+#'  - y1 = peak antibody concentration, equal to the baseline `y0` plus the
+#'   increase above baseline. The model's population mean (`mu_hyp_param`)
+#'   is placed on `log(y1 - y0)`, the log of that increase, rather than on
+#'   `log(y1)`.
 #'  - t1 = time to peak
 #'  - shape = shape parameter, estimated for power decay and fixed at 1
 #'   for exponential decay
 #'  - alpha = decay rate
-#' @param data A [base::data.frame()] with the following columns.
+#' @param data A [data.frame] of longitudinal antibody measurements,
+#' with one row per biomarker measurement,
+#' as made by [as_case_data()].
+#' It must contain:
+#'   - a participant ID column;
+#'   - an `antigen_iso` column naming the antigen-isotype of each measurement;
+#'   - a `visit_num` column numbering each participant's visits
+#'   ([as_case_data()] adds it);
+#'   - a column with the time since seroconversion (in days);
+#'   - a column with the measured antibody value.
+#'
+#' If `strat` is used, `data` must also contain the column that `strat` names.
 #' @param file_mod The model file path. If `NULL`, a built-in model file is
 #'   selected based on `decay_type`. If supplied, its parameterization must be
 #'   compatible with `decay_type`.
@@ -85,7 +99,10 @@
 #'     - `Population_Parameter` identifies which modeled population parameter
 #'     is represented:
 #'       - `mu.par` = The population means of the host-specific model
-#'       parameters (on logarithmic scales). Note: y1 and shape are transformed;
+#'       parameters (on logarithmic scales): `log(y0)`, `log(y1 - y0)`,
+#'       `log(t1)`, `log(alpha)`, and `log(shape - 1)`.
+#'       `y1` and `shape` are transformed this way, so these means are not
+#'       on the same scale as the `y1` and `shape` values above;
 #'       shape is not included for exponential decay.
 #'       - `prec.par` = The population precision matrix of the
 #'       hyperparameters (with diagonal elements equal to inverse variances). 
