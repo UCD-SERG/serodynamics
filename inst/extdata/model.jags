@@ -30,7 +30,9 @@ model {
      # put a negative number inside `log()` in the unused recovery branch
      # for a sample taken before `t1`, and JAGS stopped with
      # "Invalid parent values" (#320).
-     # Here the argument of `log()` is at least 1 for every parameter value.
+     # Here no term inside `log()` is negative (`shape > 1`),
+     # so its argument cannot fall below 1.
+     # It can still overflow if `y1` and `shape` are both extremely large.
      mu.logy[subj, obs, cur_antigen_iso] <-
 
         ## active infection period (equation 15, case t <= t_1):
