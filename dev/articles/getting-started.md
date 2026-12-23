@@ -242,7 +242,7 @@ fitted_model <- run_serodynamics(
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:21:07 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:30:00 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -457,7 +457,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:21:38 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:30:22 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -488,7 +488,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:21:45 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:30:27 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -590,7 +590,7 @@ sessioninfo::session_info()
 #>  S7               1.0.1      2026-12-04 [1] CRAN (R 4.6.2)
 #>  scales           1.4.0      2025-04-24 [1] CRAN (R 4.6.2)
 #>  serocalculator   1.4.1      2026-03-25 [1] CRAN (R 4.6.2)
-#>  serodynamics   * 0.1.0.9031 2026-12-23 [1] local
+#>  serodynamics   * 0.1.0.9032 2026-12-23 [1] local
 #>  sessioninfo      1.2.4      2026-06-04 [1] CRAN (R 4.6.2)
 #>  tibble           3.3.1      2026-01-11 [1] CRAN (R 4.6.2)
 #>  tidyr            1.3.2      2025-12-19 [1] CRAN (R 4.6.2)

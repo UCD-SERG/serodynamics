@@ -13,6 +13,12 @@
   `GGally` release for those versions of R defines a `+` method that
   conflicts with the one in ggplot2 4.
 
+- [`plot_trace()`](https://ucd-serg.github.io/serodynamics/dev/reference/plot_trace.md)
+  now returns one plot per stratum when a single antigen-isotype is
+  plotted across several strata. Previously it returned only the first
+  stratum’s plot
+  ([\#249](https://github.com/UCD-SERG/serodynamics/issues/249)).
+
 - The `data` argument of
   [`run_serodynamics()`](https://ucd-serg.github.io/serodynamics/dev/reference/run_serodynamics.md)
   is now documented, including the columns it must contain
