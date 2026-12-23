@@ -19,7 +19,7 @@
   active phase over `min(t, t1)` and the recovery phase over
   `max(t - t1, 0)`, with no `ifelse()`.
   This gives the same values (to rounding error) and the same sampling speed,
-  and its `log()` argument is at least 1 for every parameter value (#320).
+  and its `log()` argument can no longer be negative (#320).
 
 ## Internal
 
