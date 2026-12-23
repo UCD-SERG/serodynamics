@@ -10,6 +10,13 @@
   release for those versions of R defines a `+` method that conflicts with the
   one in ggplot2 4.
 
+* The `data` argument of `run_serodynamics()` is now documented,
+  including the columns it must contain (#97).
+
+* The `run_serodynamics()` documentation now states that `y1` is the peak,
+  equal to `y0` plus the increase above baseline,
+  and that the population mean for `y1` is set on `log(y1 - y0)` (#306).
+
 * `run_serodynamics()` with the default power-decay model no longer fails at
   JAGS initialization with "Invalid parent values" when a sample was
   collected before the end of the active infection (`t1`).
