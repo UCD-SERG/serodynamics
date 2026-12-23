@@ -21,7 +21,20 @@ run_serodynamics(
 )
 }
 \arguments{
-\item{data}{A \code{\link[base:data.frame]{base::data.frame()}} with the following columns.}
+\item{data}{A \link{data.frame} of longitudinal antibody measurements,
+with one row per biomarker measurement,
+as made by \code{\link[=as_case_data]{as_case_data()}}.
+It must contain:
+\itemize{
+\item a participant ID column;
+\item an \code{antigen_iso} column naming the antigen-isotype of each measurement;
+\item a \code{visit_num} column numbering each participant's visits
+(\code{\link[=as_case_data]{as_case_data()}} adds it);
+\item a column with the time since seroconversion (in days);
+\item a column with the measured antibody value.
+}
+
+If \code{strat} is used, \code{data} must also contain the column that \code{strat} names.}
 
 \item{file_mod}{The model file path. If \code{NULL}, a built-in model file is
 selected based on \code{decay_type}. If supplied, its parameterization must be
@@ -156,7 +169,10 @@ Columns include
 is represented:
 \itemize{
 \item \code{mu.par} = The population means of the host-specific model
-parameters (on logarithmic scales). Note: y1 and shape are transformed;
+parameters (on logarithmic scales): \code{log(y0)}, \code{log(y1 - y0)},
+\code{log(t1)}, \code{log(alpha)}, and \code{log(shape - 1)}.
+\code{y1} and \code{shape} are transformed this way, so these means are not
+on the same scale as the \code{y1} and \code{shape} values above;
 shape is not included for exponential decay.
 \item \code{prec.par} = The population precision matrix of the
 hyperparameters (with diagonal elements equal to inverse variances).
@@ -197,7 +213,10 @@ running \code{run_serodynamics}. The antibody dynamic curve includes the
 following parameters:
 \itemize{
 \item y0 = baseline antibody concentration
-\item y1 = peak antibody concentration
+\item y1 = peak antibody concentration, equal to the baseline \code{y0} plus the
+increase above baseline. The model's population mean (\code{mu_hyp_param})
+is placed on \code{log(y1 - y0)}, the log of that increase, rather than on
+\code{log(y1)}.
 \item t1 = time to peak
 \item shape = shape parameter, estimated for power decay and fixed at 1
 for exponential decay
