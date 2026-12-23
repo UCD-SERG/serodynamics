@@ -13,6 +13,13 @@
 * `plot_trace()` now returns one plot per stratum when a single
   antigen-isotype is plotted across several strata. Previously it returned
   only the first stratum's plot (#249).
+  
+* The `data` argument of `run_serodynamics()` is now documented,
+  including the columns it must contain (#97).
+
+* The `run_serodynamics()` documentation now states that `y1` is the peak,
+  equal to `y0` plus the increase above baseline,
+  and that the population mean for `y1` is set on `log(y1 - y0)` (#306).
 
 ## Internal
 
