@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">serodynamics</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9029</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9031</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,9 @@
 <h2 class="pkg-version" data-toc-text="development version" id="serodynamics-development-version">serodynamics (development version)<a class="anchor" aria-label="anchor" href="#serodynamics-development-version"></a></h2>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>serodynamics now requires R 4.3.0 or later. On older versions of R with ggplot2 4.0.0 or later, loading serodynamics broke <code>+</code> for ggplot2 plots, which failed with <code>non-numeric argument to binary operator</code> (<a href="https://github.com/UCD-SERG/serodynamics/issues/315" class="external-link">#315</a>). serodynamics loads <code>ggmcmc</code>, which loads <code>GGally</code>, and the last <code>GGally</code> release for those versions of R defines a <code>+</code> method that conflicts with the one in ggplot2 4.</li>
+<ul><li><p>serodynamics now requires R 4.3.0 or later. On older versions of R with ggplot2 4.0.0 or later, loading serodynamics broke <code>+</code> for ggplot2 plots, which failed with <code>non-numeric argument to binary operator</code> (<a href="https://github.com/UCD-SERG/serodynamics/issues/315" class="external-link">#315</a>). serodynamics loads <code>ggmcmc</code>, which loads <code>GGally</code>, and the last <code>GGally</code> release for those versions of R defines a <code>+</code> method that conflicts with the one in ggplot2 4.</p></li>
+<li><p>The <code>data</code> argument of <code><a href="../reference/run_serodynamics.html">run_serodynamics()</a></code> is now documented, including the columns it must contain (<a href="https://github.com/UCD-SERG/serodynamics/issues/97" class="external-link">#97</a>).</p></li>
+<li><p>The <code><a href="../reference/run_serodynamics.html">run_serodynamics()</a></code> documentation now states that <code>y1</code> is the peak, equal to <code>y0</code> plus the increase above baseline, and that the population mean for <code>y1</code> is set on <code>log(y1 - y0)</code> (<a href="https://github.com/UCD-SERG/serodynamics/issues/306" class="external-link">#306</a>).</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="internal-development-version">Internal<a class="anchor" aria-label="anchor" href="#internal-development-version"></a></h3>

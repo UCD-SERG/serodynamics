@@ -7,7 +7,10 @@ infection. Priors are required for modeling and must be specified prior to
 running run_serodynamics. The antibody dynamic curve includes the
 following parameters:
 y0 = baseline antibody concentration
-y1 = peak antibody concentration
+y1 = peak antibody concentration, equal to the baseline y0 plus the
+increase above baseline. The model's population mean (mu_hyp_param)
+is placed on log(y1 - y0), the log of that increase, rather than on
+log(y1).
 t1 = time to peak
 shape = shape parameter, estimated for power decay and fixed at 1
 for exponential decay
@@ -21,7 +24,10 @@ infection. Priors are required for modeling and must be specified prior to
 running run_serodynamics. The antibody dynamic curve includes the
 following parameters:
 y0 = baseline antibody concentration
-y1 = peak antibody concentration
+y1 = peak antibody concentration, equal to the baseline y0 plus the
+increase above baseline. The model's population mean (mu_hyp_param)
+is placed on log(y1 - y0), the log of that increase, rather than on
+log(y1).
 t1 = time to peak
 shape = shape parameter, estimated for power decay and fixed at 1
 for exponential decay
@@ -35,7 +41,7 @@ alpha = decay rate
 
     <a class="navbar-brand me-2" href="../index.html">serodynamics</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9029</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">0.1.0.9031</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +87,10 @@ The <code><a href="https://rdrr.io/pkg/rjags/man/jags.model.html" class="externa
 infection. Priors are required for modeling and must be specified prior to
 running <code>run_serodynamics</code>. The antibody dynamic curve includes the
 following parameters:</p><ul><li><p>y0 = baseline antibody concentration</p></li>
-<li><p>y1 = peak antibody concentration</p></li>
+<li><p>y1 = peak antibody concentration, equal to the baseline <code>y0</code> plus the
+increase above baseline. The model's population mean (<code>mu_hyp_param</code>)
+is placed on <code>log(y1 - y0)</code>, the log of that increase, rather than on
+<code>log(y1)</code>.</p></li>
 <li><p>t1 = time to peak</p></li>
 <li><p>shape = shape parameter, estimated for power decay and fixed at 1
 for exponential decay</p></li>
@@ -112,7 +121,16 @@ for exponential decay</p></li>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A <code><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">base::data.frame()</a></code> with the following columns.</p></dd>
+<dd><p>A <a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a> of longitudinal antibody measurements,
+with one row per biomarker measurement,
+as made by <code><a href="as_case_data.html">as_case_data()</a></code>.
+It must contain:</p><ul><li><p>a participant ID column;</p></li>
+<li><p>an <code>antigen_iso</code> column naming the antigen-isotype of each measurement;</p></li>
+<li><p>a <code>visit_num</code> column numbering each participant's visits
+(<code><a href="as_case_data.html">as_case_data()</a></code> adds it);</p></li>
+<li><p>a column with the time since seroconversion (in days);</p></li>
+<li><p>a column with the measured antibody value.</p></li>
+</ul><p>If <code>strat</code> is used, <code>data</code> must also contain the column that <code>strat</code> names.</p></dd>
 
 
 <dt id="arg-file-mod">file_mod<a class="anchor" aria-label="anchor" href="#arg-file-mod"></a></dt>
@@ -269,7 +287,10 @@ Columns include
 <code>Iteration</code>, <code>Chain</code>, <code>Parameter</code>, <code>Iso_type</code>, <code>Stratification</code>,
 <code>Population_Parameter</code>, and <code>value</code>.</p><ul><li><p><code>Population_Parameter</code> identifies which modeled population parameter
 is represented:</p><ul><li><p><code>mu.par</code> = The population means of the host-specific model
-parameters (on logarithmic scales). Note: y1 and shape are transformed;
+parameters (on logarithmic scales): <code>log(y0)</code>, <code>log(y1 - y0)</code>,
+<code>log(t1)</code>, <code>log(alpha)</code>, and <code>log(shape - 1)</code>.
+<code>y1</code> and <code>shape</code> are transformed this way, so these means are not
+on the same scale as the <code>y1</code> and <code>shape</code> values above;
 shape is not included for exponential decay.</p></li>
 <li><p><code>prec.par</code> = The population precision matrix of the
 hyperparameters (with diagonal elements equal to inverse variances).
@@ -344,7 +365,7 @@ purpose.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Calling 4 simulations using the parallel method...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Following the progress of chain 1 (the program will wait for all chains</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> to finish before continuing):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 5.0.2 on Tue Dec 22 07:07:01 2026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 5.0.2 on Wed Dec 23 19:18:00 2026</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> JAGS is free software and comes with ABSOLUTELY NO WARRANTY</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: basemod: ok</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: bugs: ok</span>
@@ -377,7 +398,7 @@ purpose.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Calling 4 simulations using the parallel method...</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Following the progress of chain 1 (the program will wait for all chains</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> to finish before continuing):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 5.0.2 on Tue Dec 22 07:08:02 2026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Welcome to JAGS 5.0.2 on Wed Dec 23 19:19:34 2026</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> JAGS is free software and comes with ABSOLUTELY NO WARRANTY</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: basemod: ok</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loading module: bugs: ok</span>

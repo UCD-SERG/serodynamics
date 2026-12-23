@@ -13,6 +13,18 @@
   `GGally` release for those versions of R defines a `+` method that
   conflicts with the one in ggplot2 4.
 
+- The `data` argument of
+  [`run_serodynamics()`](https://ucd-serg.github.io/serodynamics/dev/reference/run_serodynamics.md)
+  is now documented, including the columns it must contain
+  ([\#97](https://github.com/UCD-SERG/serodynamics/issues/97)).
+
+- The
+  [`run_serodynamics()`](https://ucd-serg.github.io/serodynamics/dev/reference/run_serodynamics.md)
+  documentation now states that `y1` is the peak, equal to `y0` plus the
+  increase above baseline, and that the population mean for `y1` is set
+  on `log(y1 - y0)`
+  ([\#306](https://github.com/UCD-SERG/serodynamics/issues/306)).
+
 ### Internal
 
 - Added R 4.3, the oldest supported version, to the `R-CMD-check`

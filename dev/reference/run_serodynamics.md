@@ -11,7 +11,10 @@ antibody dynamic curve includes the following parameters:
 
 - y0 = baseline antibody concentration
 
-- y1 = peak antibody concentration
+- y1 = peak antibody concentration, equal to the baseline `y0` plus the
+  increase above baseline. The model's population mean (`mu_hyp_param`)
+  is placed on `log(y1 - y0)`, the log of that increase, rather than on
+  `log(y1)`.
 
 - t1 = time to peak
 
@@ -44,8 +47,27 @@ run_serodynamics(
 
 - data:
 
-  A [`base::data.frame()`](https://rdrr.io/r/base/data.frame.html) with
-  the following columns.
+  A [data.frame](https://rdrr.io/r/base/data.frame.html) of longitudinal
+  antibody measurements, with one row per biomarker measurement, as made
+  by
+  [`as_case_data()`](https://ucd-serg.github.io/serodynamics/dev/reference/as_case_data.md).
+  It must contain:
+
+  - a participant ID column;
+
+  - an `antigen_iso` column naming the antigen-isotype of each
+    measurement;
+
+  - a `visit_num` column numbering each participant's visits
+    ([`as_case_data()`](https://ucd-serg.github.io/serodynamics/dev/reference/as_case_data.md)
+    adds it);
+
+  - a column with the time since seroconversion (in days);
+
+  - a column with the measured antibody value.
+
+  If `strat` is used, `data` must also contain the column that `strat`
+  names.
 
 - file_mod:
 
@@ -254,8 +276,11 @@ the following:
       parameter is represented:
 
       - `mu.par` = The population means of the host-specific model
-        parameters (on logarithmic scales). Note: y1 and shape are
-        transformed; shape is not included for exponential decay.
+        parameters (on logarithmic scales): `log(y0)`, `log(y1 - y0)`,
+        `log(t1)`, `log(alpha)`, and `log(shape - 1)`. `y1` and `shape`
+        are transformed this way, so these means are not on the same
+        scale as the `y1` and `shape` values above; shape is not
+        included for exponential decay.
 
       - `prec.par` = The population precision matrix of the
         hyperparameters (with diagonal elements equal to inverse
@@ -344,7 +369,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Tue Dec 22 07:07:01 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:18:00 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -377,7 +402,7 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Tue Dec 22 07:08:02 2026
+#> Welcome to JAGS 5.0.2 on Wed Dec 23 19:19:34 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
