@@ -2,11 +2,36 @@
 
 ## Bug fixes
 
+* serodynamics now requires R 4.3.0 or later.
+  On older versions of R with ggplot2 4.0.0 or later, loading serodynamics
+  broke `+` for ggplot2 plots, which failed with
+  `non-numeric argument to binary operator` (#315).
+  serodynamics loads `ggmcmc`, which loads `GGally`, and the last `GGally`
+  release for those versions of R defines a `+` method that conflicts with the
+  one in ggplot2 4.
+
 * `plot_trace()` now returns one plot per stratum when a single
   antigen-isotype is plotted across several strata. Previously it returned
   only the first stratum's plot (#249).
 
 ## Internal
+
+* Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
+  and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
+  version of R (#315).
+
+* The `copilot-setup-steps` workflow now installs JAGS 5, which current
+  releases of `rjags` require (#338).
+
+* Added a `lint-changed-lines` workflow that lints the lines a pull request
+  adds or changes with the lab's `lms` linters, including the rules against
+  nested function calls and unnamed `if()` conditions (#331).
+
+* The `docs-check` workflow now installs the roxygen2 version that
+  `DESCRIPTION` records in `Config/roxygen2/version`, instead of the newest
+  release, so a new roxygen2 release no longer fails the check on `main` and
+  every pull request. It also prints the changed documentation when it fails
+  (#334).
 
 * Updated `.github/copilot-instructions.md` so the local `rjags` install
   instructions branch by platform, matching what `R-CMD-check.yaml` and
@@ -100,6 +125,9 @@
 * Added a `CLAUDE.md` review-guideline item flagging roxygen doc copy-paste (use `@inheritParams`/`@inheritDotParams`/`@inheritSection` instead) and manual argument relaying (use `...` passthrough instead) (closes #262).
 
 ## New features
+* To support initial value generation in JAGS 5.0.x, the default prior for
+  peak antibody response is slightly less diffuse. The bundled Nepal example
+  fit was regenerated with the new prior, so results based on it can change.
  * Default priors are no longer supplied for `run_serodynamics()`. `prep_priors`
  now takes 4 values for `mu_hyp_param`, `prec_hyp_param` and `omega_param`
  when `decay_type = "exponential"`, and 5 when it is `"power"`.

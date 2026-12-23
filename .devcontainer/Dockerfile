@@ -1,5 +1,5 @@
 # Use the rocker/verse image as base (includes R, tidyverse, devtools, and more)
-# This image includes R >= 4.1.0, RStudio, tidyverse packages, and TeX
+# This image includes R >= 4.3.0, RStudio, tidyverse packages, and TeX
 # Version pinned for reproducible builds
 FROM rocker/verse:4.4.2
 

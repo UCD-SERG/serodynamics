@@ -7,8 +7,8 @@
 # For detailed setup instructions, see .github/copilot-instructions.md
 #
 # This workflow aligns with the setup requirements documented in .github/copilot-instructions.md:
-# - R version >= 4.1.0 (as specified in DESCRIPTION)
-# - JAGS 4.3.1 system library and R interface
+# - R version >= 4.3.0 (as specified in DESCRIPTION)
+# - JAGS 5 system library and R interface
 # - All package dependencies (Imports, Suggests, and development needs)
 
 name: "Copilot Setup Steps"
@@ -61,18 +61,17 @@ jobs:
             libjpeg-dev
       
       # Install JAGS (Just Another Gibbs Sampler) - REQUIRED for this package
-      # Version 4.3.1 as documented in .github/copilot-instructions.md
+      # Current rjags requires JAGS 5, and Ubuntu packages only JAGS 4,
+      # so use the same action as R-CMD-check.yaml
       - name: Install JAGS
-        run: |
-          sudo apt-get install -y jags
-          echo "JAGS installed successfully"
+        uses: ./.github/actions/setup-jags
       
       # Set up pandoc for documentation
       - name: Set up Pandoc
         uses: r-lib/actions/setup-pandoc@v2
       
       # Set up R using the standard GitHub Actions setup
-      # R version >= 4.1.0 required (see DESCRIPTION and .github/copilot-instructions.md)
+      # R version >= 4.3.0 required (see DESCRIPTION and .github/copilot-instructions.md)
       - name: Set up R
         uses: r-lib/actions/setup-r@HEAD
         with:
@@ -132,14 +131,14 @@ jobs:
           Rscript -e '
             cat("R version:", R.version.string, "\n\n")
             
-            # Check R version meets minimum requirement (>= 4.1.0)
+            # Check R version meets minimum requirement (>= 4.3.0)
             r_version <- paste(R.version$major, R.version$minor, sep = ".")
-            cat("Checking R version >= 4.1.0... ")
-            if (getRversion() >= "4.1.0") {
+            cat("Checking R version >= 4.3.0... ")
+            if (getRversion() >= "4.3.0") {
               cat("PASSED (", r_version, ")\n\n", sep = "")
             } else {
               cat("FAILED (", r_version, ")\n\n", sep = "")
-              stop("R version must be >= 4.1.0")
+              stop("R version must be >= 4.3.0")
             }
             
             # Display key installed packages
