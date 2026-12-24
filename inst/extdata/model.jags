@@ -14,40 +14,45 @@ model {
     # `nsmpl` is the number of observations per `subject` 
    for(obs in 1:nsmpl[subj]) {
       
-     # this is `log(y(t))` in the paper, before Gaussian noise is added
-     mu.logy[subj, obs, cur_antigen_iso] <- ifelse(
-        
-        # `step(x)` returns 1 if x >= 0;
-        # here we are determining which phase of infection we are in; 
-        # active or recovery;
-        # `smpl.t` is the time when the blood sample was collected, 
-        # relative to estimated start of infection;
-        # so we are determining whether the current observation is after `t1` 
-        # the time when the active infection ended.
-        step(t1[subj,cur_antigen_iso] - smpl.t[subj,obs]), 
-        
-        ## active infection period:
-        # this is equation 15, case t <= t_1, but on a logarithmic scale
-        log(y0[subj,cur_antigen_iso]) + (beta[subj,cur_antigen_iso] * smpl.t[subj,obs]),
-        
-        ## recovery period:
-        # this is equation 15, case t > t_1
+     # `smpl.t` is the time when the blood sample was collected,
+     # relative to the estimated start of infection.
+     # Split it into the time spent in each phase:
+     # the active infection lasts until `t1`, and recovery starts there.
+     t.active[subj, obs, cur_antigen_iso] <-
+       min(smpl.t[subj,obs], t1[subj,cur_antigen_iso])
+     t.recovery[subj, obs, cur_antigen_iso] <-
+       max(smpl.t[subj,obs] - t1[subj,cur_antigen_iso], 0)
+
+     # this is `log(y(t))` in the paper, before Gaussian noise is added:
+     # equation 15 on a logarithmic scale, written as the sum of what each
+     # phase contributes instead of as a piecewise `ifelse()`.
+     # JAGS evaluates both branches of an `ifelse()`, so the old form could
+     # put a negative number inside `log()` in the unused recovery branch
+     # for a sample taken before `t1`, and JAGS stopped with
+     # "Invalid parent values" (#320).
+     # Here no term inside `log()` is negative (`shape > 1`),
+     # so its argument cannot fall below 1.
+     # It can still overflow if `y1` and `shape` are both extremely large.
+     mu.logy[subj, obs, cur_antigen_iso] <-
+
+        ## active infection period (equation 15, case t <= t_1):
+        # at `t = t1` this reaches `log(y1)`
+        log(y0[subj,cur_antigen_iso]) +
+        beta[subj,cur_antigen_iso] * t.active[subj, obs, cur_antigen_iso] +
+
+        ## recovery period (equation 15, case t > t_1), relative to `log(y1)`:
+        # `1 / (1 - r) * log(y1^(1 - r) - (1 - r) * nu * (t - t1)) - log(y1)`,
+        # rearranged; it is 0 when `t <= t1`.
+        # alpha is `nu` in Teunis 2016; the "decay rate" parameter;
+        # shape is `r` in the paper.
         1 / (1 - shape[subj,cur_antigen_iso]) *
-           log(
-              # this is `log{y_1^(1-r)}`; 
-              # the exponent cancels out with the factor outside the log
-              y1[subj, cur_antigen_iso]^(1 - shape[subj, cur_antigen_iso]) - 
-                 
-               # this is (1-r); not sure why switched from paper  
-              (1 - shape[subj,cur_antigen_iso]) *
-                
-                  # (there's no missing y1^(r-1) term here; the math checks out)
-                 
-                 # alpha is `nu` in Teunis 2016; the "decay rate" parameter
-                alpha[subj,cur_antigen_iso] *
-                 
-                 # this is `t - t_1`
-                 (smpl.t[subj,obs] - t1[subj,cur_antigen_iso])))
+          log(
+            1 +
+              (shape[subj,cur_antigen_iso] - 1) *
+              alpha[subj,cur_antigen_iso] *
+              y1[subj,cur_antigen_iso]^(shape[subj,cur_antigen_iso] - 1) *
+              t.recovery[subj, obs, cur_antigen_iso]
+          )
      
      # we are fitting a loglinear model: log(Y) ~ N(mu, sigma^2)
      # this is the likelihood

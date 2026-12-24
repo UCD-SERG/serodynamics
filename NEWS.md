@@ -21,6 +21,17 @@
   equal to `y0` plus the increase above baseline,
   and that the population mean for `y1` is set on `log(y1 - y0)` (#306).
 
+* `run_serodynamics()` with the default power-decay model no longer fails at
+  JAGS initialization with "Invalid parent values" when a sample was
+  collected before the end of the active infection (`t1`).
+  JAGS evaluates both branches of the model's `ifelse()`,
+  so the unused recovery branch could take the log of a negative number.
+  `model.jags` and `model_exp.jags` now write the mean as the sum of the
+  active phase over `min(t, t1)` and the recovery phase over
+  `max(t - t1, 0)`, with no `ifelse()`.
+  This gives the same values (to rounding error) and the same sampling speed,
+  and its `log()` argument can no longer be negative (#320).
+
 ## Internal
 
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
