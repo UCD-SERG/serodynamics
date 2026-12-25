@@ -57,6 +57,7 @@ articles:
   navbar: ~
   contents:
   - articles/getting-started
+  - articles/priors
 
 - title: Developer Notes
   contents:
