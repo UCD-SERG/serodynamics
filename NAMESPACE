@@ -55,6 +55,7 @@ importFrom(serocalculator,
   ids,
   ids_varname
 )
+importFrom(snapr,expect_snapshot_data)
 importFrom(stats,
   complete.cases,
   quantile
