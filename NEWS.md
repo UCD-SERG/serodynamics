@@ -23,6 +23,10 @@
 
 ## Internal
 
+* Pinned `r-lib/actions/setup-r` and `r-lib/actions/setup-r-dependencies` to
+  `@v2` in the `copilot-setup-steps` and `lint-changed-files` workflows, which
+  still tracked `@HEAD` (#219).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).
