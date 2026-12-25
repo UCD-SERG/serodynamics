@@ -56,6 +56,7 @@ plot_trace <- function(data,
   # better; the population draws are already logged, and can be negative.
   predictive <- param_source == "predictive"
   y_transform <- if (predictive) "log10" else "identity"
+  y_labels <- scales::label_comma()
 
   trace_strat_list <- list()
   for (i in strat) {
@@ -90,7 +91,7 @@ plot_trace <- function(data,
         ggplot2::theme(legend.position = "bottom") +
         ggplot2::scale_y_continuous(
           transform = y_transform,
-          labels = scales::label_comma()
+          labels = y_labels
         )
       trace_out[[j]] <- traceplot
     }

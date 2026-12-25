@@ -20,8 +20,8 @@ test_that(
     ) |>
       expect_no_error()
 
-    plotted_values <- ggplot2::layer_data(traceplot)$y
-    expect_setequal(plotted_values, population_draws$value)
+    plotted <- ggplot2::layer_data(traceplot)
+    expect_setequal(plotted$y, population_draws$value)
 
     # The population draws are already on the log scale, so the plot must not
     # log them a second time; the predictive draws are not.
@@ -73,14 +73,12 @@ test_that(
     population_labels <- c(
       "log(alpha)", "log(shape - 1)", "log(t1)", "log(y1 - y0)", "log(y0)"
     )
-    expect_equal(
-      ggplot2::layer_scales(rhat_plot)$y$get_limits(),
-      population_labels
-    )
-    expect_equal(
-      ggplot2::layer_scales(ess_plot)$y$get_limits(),
-      population_labels
-    )
+    rhat_scale <- ggplot2::layer_scales(rhat_plot)$y
+    ess_scale <- ggplot2::layer_scales(ess_plot)$y
+    rhat_limits <- rhat_scale$get_limits()
+    ess_limits <- ess_scale$get_limits()
+    expect_equal(rhat_limits, population_labels)
+    expect_equal(ess_limits, population_labels)
   }
 )
 
@@ -111,20 +109,19 @@ test_that(
   desc = "parameter names are translated to the labels each source uses",
   code = {
     curve_params <- c("y0", "y1", "t1", "alpha", "shape")
+    population_labels <- c(
+      "log(y0)", "log(y1 - y0)", "log(t1)", "log(alpha)", "log(shape - 1)"
+    )
 
-    expect_equal(
-      diagnostic_param_labels(curve_params, "predictive"),
-      curve_params
-    )
-    expect_equal(
-      diagnostic_param_labels(curve_params, "population"),
-      c("log(y0)", "log(y1 - y0)", "log(t1)", "log(alpha)", "log(shape - 1)")
-    )
+    predictive_names <- diagnostic_param_labels(curve_params, "predictive")
+    expect_equal(predictive_names, curve_params)
+
+    translated_names <- diagnostic_param_labels(curve_params, "population")
+    expect_equal(translated_names, population_labels)
+
     # A label that already names a population parameter is passed through, so
     # that either spelling works.
-    expect_equal(
-      diagnostic_param_labels("log(t1)", "population"),
-      "log(t1)"
-    )
+    passed_through <- diagnostic_param_labels("log(t1)", "population")
+    expect_equal(passed_through, "log(t1)")
   }
 )

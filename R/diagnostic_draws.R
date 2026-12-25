@@ -2,19 +2,12 @@
 # `plot_density()`, `plot_rhat()` and `plot_ess()`), which all summarize one
 # set of posterior draws per antigen-isotype, stratum and parameter.
 
-diagnostic_param_sources <- function() {
-  c("predictive", "population")
-}
-
 # Validates the `param_source` argument of a diagnostic plot function, blaming
 # the caller rather than this helper for a bad value.
 match_param_source <- function(param_source,
                                call = rlang::caller_env()) {
-  rlang::arg_match(
-    param_source,
-    diagnostic_param_sources(),
-    error_call = call
-  )
+  sources <- c("predictive", "population")
+  rlang::arg_match(param_source, sources, error_call = call)
 }
 
 # Returns the draws a diagnostic plot summarizes, as a `ggmcmc`-ready tibble
@@ -25,25 +18,23 @@ prep_diagnostic_draws <- function(model,
                                   call = rlang::caller_env()) {
   predictive <- param_source == "predictive"
   if (predictive) {
-    return(dplyr::filter(model, .data$Subject == "newperson"))
+    predictive_draws <- dplyr::filter(model, .data$Subject == "newperson")
+    return(predictive_draws)
   }
 
   pop_params <- attr(model, "population_params")
   missing_pop_params <- is.null(pop_params)
   if (missing_pop_params) {
-    cli::cli_abort(
-      c(
-        paste0(
-          "The {.arg data} object does not have",
-          " a {.field population_params} attribute."
-        ),
-        "i" = paste0(
-          "Re-fit the model with ",
-          "{.code run_serodynamics(..., with_pop_params = TRUE)}."
-        )
-      ),
-      call = call
+    no_attribute <- paste0(
+      "The {.arg data} object does not have",
+      " a {.field population_params} attribute."
     )
+    refit_hint <- paste0(
+      "Re-fit the model with ",
+      "{.code run_serodynamics(..., with_pop_params = TRUE)}."
+    )
+    message <- c(no_attribute, "i" = refit_hint)
+    cli::cli_abort(message, call = call)
   }
 
   draw_columns <- c(
@@ -59,8 +50,10 @@ prep_diagnostic_draws <- function(model,
   ggmcmc_names <- c(
     "nChains", "nParameters", "nIterations", "nBurnin", "nThin"
   )
-  ggmcmc_attributes <- attributes(model)[ggmcmc_names]
-  attributes(draws) <- c(attributes(draws), ggmcmc_attributes)
+  model_attributes <- attributes(model)
+  ggmcmc_attributes <- model_attributes[ggmcmc_names]
+  draw_attributes <- attributes(draws)
+  attributes(draws) <- c(draw_attributes, ggmcmc_attributes)
   draws
 }
 
@@ -81,7 +74,8 @@ diagnostic_param_labels <- function(param, param_source) {
     alpha = "log(alpha)",
     shape = "log(shape - 1)"
   )
-  translated <- unname(population_labels[param])
+  matched <- population_labels[param]
+  translated <- unname(matched)
   dplyr::coalesce(translated, param)
 }
 
@@ -90,7 +84,8 @@ diagnostic_param_labels <- function(param, param_source) {
 # `dplyr::mutate()` without restating the condition each time.
 log_if_predictive <- function(value, predictive) {
   if (predictive) {
-    return(log(value))
+    logged_value <- log(value)
+    return(logged_value)
   }
   value
 }
