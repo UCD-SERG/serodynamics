@@ -134,13 +134,13 @@
 <p>That matters when reading a diagnostic: a chain for <code>"newperson"</code> inherits whatever the population-level parameters are doing, so poor mixing there is usually a symptom of something upstream rather than a problem of its own.</p>
 </section><section class="level2"><h2 id="trace-plots">Trace plots<a class="anchor" aria-label="anchor" href="#trace-plots"></a>
 </h2>
-<p><code><a href="../reference/plot_trace.html">plot_trace()</a></code> draws each chain’s value against its iteration. What you are looking for is a band of noise, with the chains overlapping and no drift, excursion, or flat stretch.</p>
+<p><code><a href="../reference/plot_trace.html">plot_trace()</a></code> draws each chain’s value against its iteration. What you are looking for is a band of noise, with the chains overlapping and no drift, excursion, or flat stretch. The example below asks for <code>alpha</code>, one of the three parameters this model struggled with, so the figure shows what that looks like rather than what success looks like.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_trace.html">plot_trace</a></span><span class="op">(</span></span>
 <span>  <span class="va">fitted_model</span>,</span>
 <span>  iso <span class="op">=</span> <span class="st">"HlyE_IgA"</span>,</span>
-<span>  param <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>  param <span class="op">=</span> <span class="st">"alpha"</span>,</span>
 <span>  strat <span class="op">=</span> <span class="st">"typhi"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="cell-output-display">
@@ -168,7 +168,7 @@
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_density.html">plot_density</a></span><span class="op">(</span></span>
 <span>  <span class="va">fitted_model</span>,</span>
 <span>  iso <span class="op">=</span> <span class="st">"HlyE_IgA"</span>,</span>
-<span>  param <span class="op">=</span> <span class="st">"y1"</span>,</span>
+<span>  param <span class="op">=</span> <span class="st">"alpha"</span>,</span>
 <span>  strat <span class="op">=</span> <span class="st">"typhi"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; $typhi</span></span>
@@ -225,7 +225,8 @@
 <span><span class="fl">400</span> <span class="op">/</span> <span class="va">total_draws</span></span>
 <span><span class="co">#&gt; [1] 0.4</span></span></code></pre></div>
 </div>
-<p>Most of this model’s parameters fall well short of that, which is the same message its Rhat gave: the run was too short.</p>
+<p>That threshold carries the same caveat as the one for Rhat. <code><a href="../reference/plot_ess.html">plot_ess()</a></code> calls <code><a href="https://rdrr.io/pkg/ggmcmc/man/ggs_effective.html" class="external-link">ggmcmc::ggs_effective()</a></code>, which by default estimates the effective size from the spectral density of the draws themselves, not of their ranks, so the number on the axis is the classical statistic rather than the rank-normalized one the recommendation is written for. The two agree closely for a well-behaved parameter and diverge for exactly the heavy-tailed ones where the rank-normalized version was introduced, so read 400 as a floor rather than a certificate.</p>
+<p>Most of this model’s parameters fall well short of it either way, which is the same message its Rhat gave: the run was too short.</p>
 <p>A low effective sample size is not a convergence failure, it is a precision problem: the Monte Carlo error of a posterior summary shrinks with the square root of the effective size, so quadrupling it halves the error. The remedy is more iterations, or a longer adaptation phase, rather than a different model.</p>
 </section><section class="level2"><h2 id="checking-fit-as-well-as-sampling">Checking fit as well as sampling<a class="anchor" aria-label="anchor" href="#checking-fit-as-well-as-sampling"></a>
 </h2>
@@ -336,7 +337,7 @@
 </div>
 </section><section class="level2"><h2 id="reference">Reference<a class="anchor" aria-label="anchor" href="#reference"></a>
 </h2>
-<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Burkner, P.-C. (2021). Rank-normalization, folding, and localization: An improved Rhat for assessing convergence of MCMC (with discussion). <em>Bayesian Analysis</em> 16(2), 667-718. <a href="https://doi.org/10.1214/20-BA1221" class="external-link uri">https://doi.org/10.1214/20-BA1221</a></p>
+<p>Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C. (2021). Rank-normalization, folding, and localization: An improved Rhat for assessing convergence of MCMC (with discussion). <em>Bayesian Analysis</em> 16(2), 667-718. <a href="https://doi.org/10.1214/20-BA1221" class="external-link uri">https://doi.org/10.1214/20-BA1221</a></p>
 </section><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);

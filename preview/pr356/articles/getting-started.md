@@ -242,7 +242,7 @@ fitted_model <- run_serodynamics(
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Fri Dec 25 03:53:40 2026
+#> Welcome to JAGS 5.0.2 on Fri Dec 25 04:21:05 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -285,7 +285,11 @@ head(fitted_model)
 
 ## Model Diagnostics
 
-After fitting the model, check convergence diagnostics:
+After fitting the model, check convergence diagnostics. [Reading the
+MCMC
+diagnostics](https:/ucd-serg.github.io/serodynamics/preview/pr356/articles/diagnostics.md)
+takes each of these plots in turn, with the thresholds to hold them to
+and what to do when one fails.
 
 ``` r
 
@@ -457,7 +461,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Fri Dec 25 03:54:03 2026
+#> Welcome to JAGS 5.0.2 on Fri Dec 25 04:21:35 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -479,6 +483,7 @@ fitted_stratified <- run_serodynamics(
 #> . . . . . . Updating 20
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
 #> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
@@ -487,7 +492,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Fri Dec 25 03:54:08 2026
+#> Welcome to JAGS 5.0.2 on Fri Dec 25 04:21:41 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok

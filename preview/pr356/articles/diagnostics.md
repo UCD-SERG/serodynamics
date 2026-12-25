@@ -74,14 +74,16 @@ problem of its own.
 [`plot_trace()`](https:/ucd-serg.github.io/serodynamics/preview/pr356/reference/plot_trace.md)
 draws each chain’s value against its iteration. What you are looking for
 is a band of noise, with the chains overlapping and no drift, excursion,
-or flat stretch.
+or flat stretch. The example below asks for `alpha`, one of the three
+parameters this model struggled with, so the figure shows what that
+looks like rather than what success looks like.
 
 ``` r
 
 plot_trace(
   fitted_model,
   iso = "HlyE_IgA",
-  param = "y1",
+  param = "alpha",
   strat = "typhi"
 )
 ```
@@ -115,7 +117,7 @@ as offset bands.
 plot_density(
   fitted_model,
   iso = "HlyE_IgA",
-  param = "y1",
+  param = "alpha",
   strat = "typhi"
 )
 #> $typhi
@@ -199,8 +201,20 @@ total_draws <- chains * iterations
 #> [1] 0.4
 ```
 
-Most of this model’s parameters fall well short of that, which is the
-same message its Rhat gave: the run was too short.
+That threshold carries the same caveat as the one for Rhat.
+[`plot_ess()`](https:/ucd-serg.github.io/serodynamics/preview/pr356/reference/plot_ess.md)
+calls
+[`ggmcmc::ggs_effective()`](https://rdrr.io/pkg/ggmcmc/man/ggs_effective.html),
+which by default estimates the effective size from the spectral density
+of the draws themselves, not of their ranks, so the number on the axis
+is the classical statistic rather than the rank-normalized one the
+recommendation is written for. The two agree closely for a well-behaved
+parameter and diverge for exactly the heavy-tailed ones where the
+rank-normalized version was introduced, so read 400 as a floor rather
+than a certificate.
+
+Most of this model’s parameters fall well short of it either way, which
+is the same message its Rhat gave: the run was too short.
 
 A low effective sample size is not a convergence failure, it is a
 precision problem: the Monte Carlo error of a posterior summary shrinks
@@ -334,7 +348,7 @@ sessioninfo::session_info()
 
 ## Reference
 
-Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Burkner, P.-C.
+Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C.
 (2021). Rank-normalization, folding, and localization: An improved Rhat
 for assessing convergence of MCMC (with discussion). *Bayesian Analysis*
 16(2), 667-718. <https://doi.org/10.1214/20-BA1221>
