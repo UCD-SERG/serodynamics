@@ -21,11 +21,17 @@
   equal to `y0` plus the increase above baseline,
   and that the population mean for `y1` is set on `log(y1 - y0)` (#306).
 
+* A stratified `run_serodynamics()` fit no longer depends on whether `data`
+  happens to contain a column named `i`. Such a column stood in for the
+  stratum being selected, so the fit either failed with an error about
+  `dimnames` or, where the column's values overlapped the stratum labels,
+  silently fitted the wrong rows (#94, #106).
+
 ## Internal
 
 * `run_serodynamics()` is now decomposed into internal subfunctions: one
   fits a single stratum, one postprocesses that fit's `runjags` output, and one
-  attaches the `sr_model` attributes. The function body is 86 lines instead of
+  attaches the `sr_model` attributes. The function body is 72 lines instead of
   158, and the returned object is unchanged (#94, #106).
 
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,

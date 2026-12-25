@@ -115,7 +115,8 @@ attach_sr_model_attributes <- function(jags_out,
   }
 
   # The stratification column, when there is one, is kept so that
-  # `plot_residuals()` and friends can refit against the original data.
+  # `plot_residuals()` and friends can compute fitted values and residuals
+  # from the draws, through `calc_fit_mod()`.
   original_data <- data |>
     dplyr::select(
       dplyr::all_of(attr(data, "id_var")),

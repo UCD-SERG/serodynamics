@@ -163,21 +163,24 @@ run_serodynamics <- function(data,
   jags_post_final <- list()
 
   # Each stratum is fitted on its own, and the strata are stacked afterwards.
-  # `fit` and `processed` keep the last stratum's values after the loop:
-  # the MCMC attributes and the priors are the same for every stratum.
+  # `fit` and `processed` keep the last stratum's values after the loop, which
+  # is what the returned object reports. The priors are the same for every
+  # stratum, but `nParameters` is not: it counts the stratum's own subjects
+  # and biomarkers, so the attribute names the last stratum's count. That is
+  # how the function behaved before this decomposition.
   for (i in strat_list) {
-    fit <- subset_stratum(data, strat, i) |>
-      fit_one_stratum(
-        file_mod = file_mod,
-        decay_type = decay_type,
-        nchain = nchain,
-        nadapt = nadapt,
-        nburn = nburn,
-        nmc = nmc,
-        niter = niter,
-        with_pop_params = with_pop_params,
-        ...
-      )
+    fit <- fit_one_stratum(
+      dl_sub = subset_stratum(data, strat, i),
+      file_mod = file_mod,
+      decay_type = decay_type,
+      nchain = nchain,
+      nadapt = nadapt,
+      nburn = nburn,
+      nmc = nmc,
+      niter = niter,
+      with_pop_params = with_pop_params,
+      ...
+    )
 
     # The raw output is kept per stratification,
     # and returned only when `with_post` asks for it.
