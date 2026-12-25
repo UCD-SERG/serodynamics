@@ -75,7 +75,7 @@ plot_ess <- function(data,
                       subtitle = plot_title_fun(i, j),
                       x = "Proportion of effective samples") +
         ggplot2::scale_y_discrete(
-          limits = subject_params(),
+          limits = subject_params,
           labels = display_param
         )
       eff_out[[j]] <- eff

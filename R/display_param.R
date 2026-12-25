@@ -14,6 +14,4 @@ display_param <- function(parameter) {
 # The subject-level parameters, in the order the diagnostic plots show them.
 # `plot_rhat()` and `plot_ess()` both order their y axis this way, so the
 # vector lives here rather than in each of them.
-subject_params <- function() {
-  c("alpha", "shape", "t1", "y1", "y0")
-}
+subject_params <- c("alpha", "shape", "t1", "y1", "y0")
