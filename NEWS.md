@@ -23,6 +23,10 @@
 
 ## Internal
 
+* Completed the `load_data()` description, which read "to add", and renamed
+  `load_data.r` and `prep_data.r` to use the `.R` extension like the other
+  source files (#181).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).

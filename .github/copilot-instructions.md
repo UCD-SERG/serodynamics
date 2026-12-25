@@ -411,7 +411,7 @@ Team members can trigger actions by commenting on PRs:
 - **R/**: Package source code (30 R files)
   - `run_serodynamics.R`: Main function to run JAGS Bayesian models
   - `as_case_data.R`: Convert data to case_data class
-  - `prep_data.r`, `prep_priors.R`: Data preparation for JAGS
+  - `prep_data.R`, `prep_priors.R`: Data preparation for JAGS
   - `sim_case_data.R`: Simulate case data for testing
   - `summarize_posterior.R`, `postprocess_jags_output.R`: Post-processing JAGS results
   - `plot_*.R`: Diagnostic plotting functions (trace, density, Rhat, effective sample size)

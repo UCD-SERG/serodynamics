@@ -1,5 +1,7 @@
 #' @title load and format data
-#' @description to add
+#' @description Read typhoid case data from a wide-format CSV file, with one row
+#' per participant and one column per biomarker and visit, and arrange it, with
+#' default priors, as the input list for the JAGS model.
 #'
 #' @param datapath path to data folder
 #' @param datafile data file name
@@ -13,7 +15,7 @@
 #' * `nsmpl` = max number of samples per participant
 #' * `nsubj` = number of study participants
 #' * `ndim` = number of parameters to model(y0, y1, t1, alpha, shape)
-#' * `my.hyp`, `prec.hyp`, `omega` and `wishdf`
+#' * `mu.hyp`, `prec.hyp`, `omega` and `wishdf`
 #' are all parameters to describe the shape of priors
 #' for (y0, y1, t1, alpha, shape)
 #' @export

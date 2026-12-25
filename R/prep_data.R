@@ -17,10 +17,11 @@
 #'   sim_case_data(n = 5)
 #' prepped_data <- prep_data(raw_data)
 prep_data <- function(
-    dataframe,
-    biomarker_column = get_biomarker_names_var(dataframe),
-    verbose = FALSE,
-    add_newperson = TRUE) {
+  dataframe,
+  biomarker_column = get_biomarker_names_var(dataframe),
+  verbose = FALSE,
+  add_newperson = TRUE
+) {
   # Ensure the data has the required columns
   columns_missing <-
     !("antigen_iso" %in% names(dataframe)) |
