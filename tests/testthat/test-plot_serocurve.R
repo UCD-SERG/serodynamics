@@ -97,7 +97,10 @@ test_that(
       strat = "None",
       param_source = "population",
       show_ci = FALSE,
-      xlim = c(10, 10)
+      xlim = c(10, 10),
+      # The check below compares the plotted value with `ab()`'s own output, so
+      # it needs the concentration itself rather than its log.
+      log_y = FALSE
     )
     exp_curve_data <- ggplot2::layer_data(exp_plot, 1)
     expected <- ab(
@@ -114,6 +117,35 @@ test_that(
       exp_curve_data$y[exp_curve_data$x == 10],
       expected
     )
+  }
+)
+
+test_that(
+  desc = "plot_serocurve() puts the y-axis on the log scale by default",
+  code = {
+    skip_on_cran()
+
+    sr_model <- serodynamics::nepal_sees_jags_output
+
+    default_plot <- plot_serocurve(
+      model       = sr_model,
+      antigen_iso = "HlyE_IgA",
+      strat       = "typhi"
+    )
+    linear_plot <- plot_serocurve(
+      model       = sr_model,
+      antigen_iso = "HlyE_IgA",
+      strat       = "typhi",
+      log_y       = FALSE
+    )
+
+    default_scales <- ggplot2::layer_scales(default_plot)
+    linear_scales <- ggplot2::layer_scales(linear_plot)
+    default_transformation <- default_scales$y$get_transformation()
+    linear_transformation <- linear_scales$y$get_transformation()
+
+    expect_equal(default_transformation$name, "log-10")
+    expect_equal(linear_transformation$name, "identity")
   }
 )
 
