@@ -32,27 +32,40 @@ knitr::opts_chunk$set(
 # R-CMD-check badge below is therefore still written out by hand.
 # Loading `badger` pulls in `usethis`, whose startup can print a token notice,
 # so this chunk silences messages and warnings.
-# Most `badger` functions emit an empty image description, `[![](url)](link)`,
-# which leaves a screen reader nothing to read out, so each badge gets one.
-with_alt_text <- function(badge, alt_text) {
-  sub("[![](", paste0("[![", alt_text, "]("), badge, fixed = TRUE)
-}
+# Each badge is given an `alt` description: left out, `badger` writes
+# `[![](url)](link)`, which leaves a screen reader nothing to read out.
 repository <- "UCD-SERG/serodynamics"
 package <- "serodynamics"
-version_badge <- badger::badge_cran_release(package, "blue")
+version_badge <- badger::badge_cran_release(
+  package, "blue",
+  alt = "CRAN version"
+)
+# `badge_cran_checks()` describes itself by default.
 checks_badge <- badger::badge_cran_checks(package)
-downloads_badge <- badger::badge_cran_download(package, "grand-total", "blue")
+downloads_badge <- badger::badge_cran_download(
+  package, "grand-total", "blue",
+  alt = "CRAN downloads"
+)
 # `badge_cran_download()` still writes an `http://` cranlogs URL.
 downloads_badge <- sub("http://", "https://", downloads_badge, fixed = TRUE)
-coverage_badge <- badger::badge_codecov(repository)
-lifecycle_badge <- badger::badge_lifecycle("experimental", "orange")
+# `branch` is passed explicitly because `badger` otherwise asks `usethis` for
+# the default branch, which fails in the Actions checkout that renders this
+# file: it has the pull request's merge ref checked out and no local `main`.
+coverage_badge <- badger::badge_codecov(
+  repository,
+  branch = "main",
+  alt = "Codecov test coverage"
+)
+lifecycle_badge <- badger::badge_lifecycle(
+  "experimental", "orange",
+  alt = "Lifecycle: experimental"
+)
 badges <- c(
-  with_alt_text(version_badge, "CRAN version"),
-  # This one already describes itself.
+  version_badge,
   checks_badge,
-  with_alt_text(downloads_badge, "CRAN downloads"),
-  with_alt_text(coverage_badge, "Codecov test coverage"),
-  with_alt_text(lifecycle_badge, "Lifecycle: experimental")
+  downloads_badge,
+  coverage_badge,
+  lifecycle_badge
 )
 cat(badges, sep = "\n")
 ```
