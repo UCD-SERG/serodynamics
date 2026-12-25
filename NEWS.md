@@ -9,6 +9,13 @@
   bottom of the panel (#227).
   Pass `log_y = FALSE` for the previous behavior.
 
+* `plot_serocurve()` now puts the y-axis on the log10 scale by default
+  (`log_y = TRUE`), matching `plot_predicted_curve()`.
+  The two functions plot the same quantity, so opposite axis defaults made the
+  same data look like a different result depending on which one was called
+  (#352).
+  Pass `log_y = FALSE` for the previous behavior.
+
 ## Bug fixes
 
 * `plot_predicted_curve(log_x = TRUE)` no longer fails.
