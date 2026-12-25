@@ -23,6 +23,11 @@
 
 ## Internal
 
+* `expect_snapshot_data()` is now re-exported from the
+  [`snapr`](https://cran.r-project.org/package=snapr) package instead of being
+  a vendored copy, and the test suite's `darwin_variant()` helper comes from
+  there too (#232).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).
