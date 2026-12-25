@@ -1,5 +1,15 @@
 # serodynamics (development version)
 
+## Internal
+
+* The version-increment check no longer requires every pull request to raise
+  the development version above `main`'s; it fails only a pull request that
+  lowers it (#312).
+  Requiring a bump made each open pull request claim the same next version, so
+  the first to merge left every sibling conflicted on `DESCRIPTION` and failing
+  the check, at no benefit: merge order decides the version that reaches
+  `main`.
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
