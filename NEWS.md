@@ -22,6 +22,9 @@
   It passed `trans` to `ggplot2::scale_x_continuous()`, which ggplot2 3.5.0
   renamed to `transform`, and the test suite turns lifecycle deprecations into
   errors.
+  `DESCRIPTION` now declares `ggplot2 (>= 3.5.0)`, since `transform` and
+  `ggplot2::layer_scales()`'s `get_transformation()` both arrived in that
+  release.
 
 * serodynamics now requires R 4.3.0 or later.
   On older versions of R with ggplot2 4.0.0 or later, loading serodynamics
