@@ -1,5 +1,17 @@
 # serodynamics (development version)
 
+## Documentation
+
+* `prep_priors()`'s documentation now describes what each of its arguments is
+  a prior on, checked against the hyperprior statements in the model file.
+  Three of them were described wrongly: `omega_param` and `wishdf_param` are
+  the Wishart prior on the between-individual precision matrix rather than on
+  `prec_hyp_param`, and `prec_logy_hyp_param` is a gamma shape and rate for a
+  scalar measurement precision rather than diagonal entries of a matrix.
+  The `mu_hyp_param` entry now states that the priors are on the log scale,
+  and that the second value is a prior on the rise from baseline to the peak
+  rather than on the peak.
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
