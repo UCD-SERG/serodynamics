@@ -177,39 +177,53 @@ testthat::test_that(
   }
 )
 
+# One posterior draw for one subject, enough to build a plot without a fit.
+one_draw_model <- function() {
+  curve_params <- c("y0", "y1", "t1", "alpha", "shape")
+  param_values <- c(1, 10, 5, 0.1, 1.5)
+  one_draw <- tibble::tibble(
+    Chain = 1L,
+    Iteration = 1L,
+    Iso_type = "test",
+    Parameter = curve_params,
+    value = param_values,
+    Subject = "subject-1",
+    Stratification = "None"
+  )
+  attr(one_draw, "decay_type") <- "power"
+  one_draw
+}
+
+one_draw_plot_args <- function() {
+  one_draw <- one_draw_model()
+  list(
+    model = one_draw,
+    ids = "subject-1",
+    antigen_iso = "test",
+    show_quantiles = TRUE,
+    show_all_curves = TRUE,
+    facet_by_id = FALSE
+  )
+}
+
 testthat::test_that(
   "plot_predicted_curve() puts the y-axis on the log scale by default",
   {
     skip_on_cran()
-    one_draw <- tibble::tibble(
-      Chain = 1L,
-      Iteration = 1L,
-      Iso_type = "test",
-      Parameter = c("y0", "y1", "t1", "alpha", "shape"),
-      value = c(1, 10, 5, 0.1, 1.5),
-      Subject = "subject-1",
-      Stratification = "None"
-    )
-    attr(one_draw, "decay_type") <- "power"
+    plot_args <- one_draw_plot_args()
+    linear_args <- plot_args
+    linear_args$log_y <- FALSE
 
-    plot_args <- list(
-      model = one_draw,
-      ids = "subject-1",
-      antigen_iso = "test",
-      show_quantiles = TRUE,
-      show_all_curves = TRUE,
-      facet_by_id = FALSE
-    )
     default_plot <- do.call(plot_predicted_curve, plot_args)
-    linear_plot <- do.call(
-      plot_predicted_curve,
-      c(plot_args, list(log_y = FALSE))
-    )
+    linear_plot <- do.call(plot_predicted_curve, linear_args)
 
-    default_y <- ggplot2::layer_scales(default_plot)$y
-    linear_y <- ggplot2::layer_scales(linear_plot)$y
-    expect_equal(default_y$get_transformation()$name, "log-10")
-    expect_equal(linear_y$get_transformation()$name, "identity")
+    default_scales <- ggplot2::layer_scales(default_plot)
+    linear_scales <- ggplot2::layer_scales(linear_plot)
+    default_transformation <- default_scales$y$get_transformation()
+    linear_transformation <- linear_scales$y$get_transformation()
+
+    expect_equal(default_transformation$name, "log-10")
+    expect_equal(linear_transformation$name, "identity")
     expect_equal(default_plot$labels$y, "ELISA units (log scale)")
     expect_equal(linear_plot$labels$y, "ELISA units")
   }
@@ -219,28 +233,15 @@ testthat::test_that(
   "plot_predicted_curve() accepts log_x without a lifecycle deprecation",
   {
     skip_on_cran()
-    one_draw <- tibble::tibble(
-      Chain = 1L,
-      Iteration = 1L,
-      Iso_type = "test",
-      Parameter = c("y0", "y1", "t1", "alpha", "shape"),
-      value = c(1, 10, 5, 0.1, 1.5),
-      Subject = "subject-1",
-      Stratification = "None"
-    )
-    attr(one_draw, "decay_type") <- "power"
+    log_x_args <- one_draw_plot_args()
+    log_x_args$log_x <- TRUE
 
-    log_x_plot <- plot_predicted_curve(
-      model = one_draw,
-      ids = "subject-1",
-      antigen_iso = "test",
-      show_quantiles = TRUE,
-      show_all_curves = TRUE,
-      facet_by_id = FALSE,
-      log_x = TRUE
-    )
+    log_x_plot <- do.call(plot_predicted_curve, log_x_args)
+
+    log_x_scales <- ggplot2::layer_scales(log_x_plot)
+    x_transformation <- log_x_scales$x$get_transformation()
+
     # `scales::pseudo_log_trans()` names its transformation "pseudo_log".
-    x_transformation <- ggplot2::layer_scales(log_x_plot)$x
-    expect_equal(x_transformation$get_transformation()$name, "pseudo_log")
+    expect_equal(x_transformation$name, "pseudo_log")
   }
 )

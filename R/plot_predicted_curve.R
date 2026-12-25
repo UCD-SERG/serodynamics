@@ -254,13 +254,11 @@ plot_predicted_curve <- function(model,
     p <- p + ggplot2::scale_y_log10()
   }
   if (log_x) {
-    p <- p +
-      # `trans` was renamed `transform` in ggplot2 3.5.0, and the test suite
-      # turns lifecycle deprecations into errors, so the old name would make
-      # every `log_x = TRUE` call fail.
-      ggplot2::scale_x_continuous(
-        transform = scales::pseudo_log_trans(sigma = 1, base = 10)
-      )
+    pseudo_log <- scales::pseudo_log_trans(sigma = 1, base = 10)
+    # `trans` was renamed `transform` in ggplot2 3.5.0, and the test suite
+    # turns lifecycle deprecations into errors, so the old name would make
+    # every `log_x = TRUE` call fail.
+    p <- p + ggplot2::scale_x_continuous(transform = pseudo_log)
   }
   
   # --- Set custom x-axis limits if provided ---

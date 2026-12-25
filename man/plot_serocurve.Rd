@@ -43,12 +43,10 @@ fitted with \code{run_serodynamics(..., with_pop_params = TRUE)}.
 \item{show_ci}{\link{logical}; if \link{TRUE} (default), draws a 95\% credible
 interval ribbon around the median curve.}
 
-\item{log_y}{\link{logical}; if \link{TRUE} (default), applies a \link{log10}
-transformation to the y-axis.
-Antibody concentrations span orders of magnitude, and the model itself is
-fitted to \code{log(y)}, so a linear y-axis compresses the whole recovery phase
-into the bottom of the panel (#227).
-Pass \code{log_y = FALSE} for the linear axis.}
+\item{log_y}{\link{logical}; if \link{TRUE}, applies a \link{log10} transformation to the
+y-axis.
+Unlike \code{\link[=plot_predicted_curve]{plot_predicted_curve()}}, this defaults to \link{FALSE}; aligning the two
+is #352.}
 
 \item{log_x}{\link{logical}; if \link{TRUE}, applies a \link{log10} transformation to the
 x-axis.}
