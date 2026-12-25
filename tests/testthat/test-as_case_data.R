@@ -9,7 +9,7 @@ test_that(
           sim_case_data(n = 5)
       }
     )
-
+    
     test_obj <- test_obj |>
       as_case_data(
         id_var = "id",
@@ -17,11 +17,11 @@ test_that(
         time_in_days = "timeindays",
         value_var = "value"
       )
-
+    
     test_obj |>
       attributes() |>
       rlist::list.remove("row.names") |>
-      expect_snapshot_value(style = "deparse", variant = r45_variant())
+      expect_snapshot_value(style = "deparse")
     
     test_obj |> expect_snapshot_data(name = "sim-data")
   }
@@ -46,7 +46,7 @@ test_that(
     dataset |>
       attributes() |>
       rlist::list.remove("row.names") |>
-      expect_snapshot_value(style = "deparse", variant = r45_variant())
+      expect_snapshot_value(style = "deparse")
     
     dataset |> expect_snapshot_data(name = "sees-data")
   }

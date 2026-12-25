@@ -1,111 +1,75 @@
+# Calls the reusable Claude Code workflow in Morrison-Lab/gha. Secrets passed
+# explicitly so the cross-repo call forwards a real token. The reusable enforces
+# the @claude mention + trusted-author gate.
+#
+# Pinned to the @v2 moving major tag.
+#
+# ---------------------------------------------------------------------------
+# DISABLED. The @claude agent is switched off in this repo for now; only
+# reviews are allowed, and only on request (comment `@claude review` or
+# `/review` on a PR -- see claude-code-review.yml).
+#
+# Two mechanisms, because either alone is insufficient:
+#   - The reactive triggers below are commented out, so no comment, issue, or
+#     review event reaches this workflow. GitHub rejects a workflow file with
+#     no `on:` key at all, so `workflow_dispatch:` remains as a placeholder.
+#   - `if: false` on the job, because the reusable workflow runs UNATTENDED on
+#     workflow_dispatch (its own gate deliberately exempts that event, since a
+#     manual dispatch already requires Actions write access). Without this,
+#     the placeholder trigger would leave the agent manually runnable.
+#
+# To re-enable: uncomment the trigger block below, delete the job's
+# `if: false`, and -- this part is NOT optional -- delete the `@claude review`
+# mention path from claude-code-review.yml's dispatch-on-comment job, leaving
+# it `/review`-only again.
+#
+# That mention path exists only because this workflow is off (#285: with the
+# agent disabled and dispatch gated on `/review` alone, every `@claude review`
+# went silently unanswered). Re-enabling the agent without removing it gives
+# `@claude review` two dispatchers -- the reusable workflow's own matcher and
+# that local job -- which is #277: two paid review runs per request, against
+# possibly different heads, since neither waits for the other.
+# ---------------------------------------------------------------------------
 name: Claude Code
 
 on:
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
-  issues:
-    types: [opened, assigned]
-  pull_request_review:
-    types: [submitted]
+  # issue_comment:
+  #   types: [created]
+  # pull_request_review_comment:
+  #   types: [created]
+  # issues:
+  #   types: [opened, assigned]
+  # pull_request_review:
+  #   types: [submitted]
+  workflow_dispatch:
 
 jobs:
   claude:
-    if: |
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
-    runs-on: ubuntu-latest
+    if: false  # agent disabled; see the header comment
     permissions:
-      contents: read
+      contents: write
       pull-requests: write
-      issues: read
+      issues: write
       id-token: write
-      actions: read # Required for Claude to read CI results on PRs
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
+      actions: write
+    uses: Morrison-Lab/gha/.github/workflows/claude.yml@v2
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    with:
+      # serodynamics is an R package; rjags/runjags need the JAGS system library.
+      # setup-r defaults true and r-extra-packages' default `local::.` installs
+      # the package (and its rjags/runjags deps) on top of JAGS.
+      apt-packages: jags
 
-      - name: Resolve PR number (if any)
-        id: pr
-        env:
-          ISSUE_HAS_PR: ${{ github.event.issue.pull_request != null }}
-        run: |
-          case "${{ github.event_name }}" in
-            issue_comment)
-              if [ "$ISSUE_HAS_PR" = "true" ]; then
-                echo "number=${{ github.event.issue.number }}" >> "$GITHUB_OUTPUT"
-              fi
-              ;;
-            pull_request_review_comment|pull_request_review)
-              echo "number=${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
-              ;;
-          esac
-
-      - name: Stash and clear all review requests while Claude works
-        id: stash
-        if: steps.pr.outputs.number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.pr.outputs.number }}
-        run: |
-          REVIEWERS_JSON=$(gh api "repos/${{ github.repository }}/pulls/$PR_NUMBER/requested_reviewers")
-          USERS=$(echo "$REVIEWERS_JSON" | jq -c '[.users[].login]')
-          TEAMS=$(echo "$REVIEWERS_JSON" | jq -c '[.teams[].slug]')
-          echo "users=$USERS" >> "$GITHUB_OUTPUT"
-          echo "teams=$TEAMS" >> "$GITHUB_OUTPUT"
-          echo "Stashed users: $USERS"
-          echo "Stashed teams: $TEAMS"
-          if [ "$USERS" != "[]" ] || [ "$TEAMS" != "[]" ]; then
-            jq -n --argjson users "$USERS" --argjson teams "$TEAMS" \
-              '{reviewers: $users, team_reviewers: $teams}' \
-              | gh api -X DELETE \
-                  "repos/${{ github.repository }}/pulls/$PR_NUMBER/requested_reviewers" \
-                  --input - || true
-          fi
-
-      - name: Run Claude Code
-        id: claude
-        uses: anthropics/claude-code-action@v1
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
-          # This is an optional setting that allows Claude to read CI results on PRs
-          additional_permissions: |
-            actions: read
-
-          # Optional: Give a custom prompt to Claude. If this is not specified, Claude will perform the instructions specified in the comment that tagged it.
-          # prompt: 'Update the pull request description to include a summary of changes.'
-
-          # Optional: Add claude_args to customize behavior and configuration
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
-          # claude_args: '--allowed-tools Bash(gh pr *)'
-
-      - name: Restore review requests now that Claude is done
-        if: always() && steps.stash.outcome == 'success' && steps.pr.outputs.number != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.pr.outputs.number }}
-          USERS: ${{ steps.stash.outputs.users }}
-          TEAMS: ${{ steps.stash.outputs.teams }}
-        run: |
-          if [ -z "$USERS" ] && [ -z "$TEAMS" ]; then
-            echo "Nothing to restore."
-            exit 0
-          fi
-          USERS=${USERS:-[]}
-          TEAMS=${TEAMS:-[]}
-          if [ "$USERS" = "[]" ] && [ "$TEAMS" = "[]" ]; then
-            echo "No reviewers were originally requested."
-            exit 0
-          fi
-          jq -n --argjson users "$USERS" --argjson teams "$TEAMS" \
-            '{reviewers: $users, team_reviewers: $teams}' \
-            | gh api -X POST \
-                "repos/${{ github.repository }}/pulls/$PR_NUMBER/requested_reviewers" \
-                --input - || true
+# There is deliberately no local review-dispatch job here. One existed, to
+# cover `@claude, please review` -- a phrasing the reusable workflow's own
+# matcher missed. Morrison-Lab/gha#341 fixed that matcher upstream, so the
+# local job became a duplicate: a plain `@claude review` matched both and
+# dispatched two paid review runs, which could review different heads since
+# the local job had no `needs: claude`. See #277 for both halves. Dispatch
+# now happens only in the reusable workflow, which applies its own
+# trusted-author gate -- and while this workflow is disabled, only via
+# claude-code-review.yml's own comment path. Note that path now matches the
+# `@claude review` mention as well as `/review`, so the collision described
+# above is live again the moment this workflow is switched back on. See the
+# re-enable instructions in the header.

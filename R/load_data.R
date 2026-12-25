@@ -1,7 +1,7 @@
 #' @title load and format data
-#' @description Load and format typhoid case data from a CSV file into a
-#' structured list for use with JAGS Bayesian modeling. The function processes
-#' longitudinal antibody measurements across multiple biomarkers and visits.
+#' @description Read typhoid case data from a wide-format CSV file, with one row
+#' per participant and one column per biomarker and visit, and arrange it, with
+#' default priors, as the input list for the JAGS model.
 #'
 #' @param datapath path to data folder
 #' @param datafile data file name
@@ -15,14 +15,14 @@
 #' * `nsmpl` = max number of samples per participant
 #' * `nsubj` = number of study participants
 #' * `ndim` = number of parameters to model(y0, y1, t1, alpha, shape)
-#' * `my.hyp`, `prec.hyp`, `omega` and `wishdf`
+#' * `mu.hyp`, `prec.hyp`, `omega` and `wishdf`
 #' are all parameters to describe the shape of priors
 #' for (y0, y1, t1, alpha, shape)
 #' @export
 #'
 load_data <- function(
-    datapath = "inst/extdata/",
-    datafile = "TypoidCaseData_github_09.30.21.csv") {
+  datapath = "inst/extdata/",
+  datafile = "TypoidCaseData_github_09.30.21.csv") {
   raw <- paste(datapath, datafile, sep = "") |> read.csv(header = TRUE)
   id <- raw$index_id
   age <- raw$age
@@ -117,7 +117,7 @@ load_data <- function(
   #  will contain logarithms of log(c(y0,  y1,    t1,  alpha, shape-1))
   for (cur_biomarker in 1:n_biomarkers) {
     mu_hyp[cur_biomarker, ] <- c(1.0, 7.0, 1.0, -4.0, -1.0)
-    prec_hyp[cur_biomarker, , ] <- diag(c(1.0, 0.00001, 1.0, 0.001, 1.0))
+    prec_hyp[cur_biomarker, , ] <- diag(c(1.0, 0.0001, 1.0, 0.001, 1.0))
     omega[cur_biomarker, , ] <- diag(c(1.0, 50.0, 1.0, 10.0, 1.0))
     wishdf[cur_biomarker] <- 20
     prec_logy_hyp[cur_biomarker, ] <- c(4.0, 1.0)

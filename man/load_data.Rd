@@ -25,13 +25,13 @@ for each of 7 biomarkers for each participant
 \item \code{nsmpl} = max number of samples per participant
 \item \code{nsubj} = number of study participants
 \item \code{ndim} = number of parameters to model(y0, y1, t1, alpha, shape)
-\item \code{my.hyp}, \code{prec.hyp}, \code{omega} and \code{wishdf}
+\item \code{mu.hyp}, \code{prec.hyp}, \code{omega} and \code{wishdf}
 are all parameters to describe the shape of priors
 for (y0, y1, t1, alpha, shape)
 }
 }
 \description{
-Load and format typhoid case data from a CSV file into a
-structured list for use with JAGS Bayesian modeling. The function processes
-longitudinal antibody measurements across multiple biomarkers and visits.
+Read typhoid case data from a wide-format CSV file, with one row
+per participant and one column per biomarker and visit, and arrange it, with
+default priors, as the input list for the JAGS model.
 }
