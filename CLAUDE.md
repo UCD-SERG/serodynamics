@@ -48,6 +48,14 @@ The `@claude` path is local to this repository and exists only because the
 agent is off: with dispatch gated on `/review` alone, every `@claude review`
 went unanswered (#285).
 
+Each request reviews one commit, and its six `review / *` check runs attach to
+the head it ran against.
+A later push moves the head, and the verdict does not follow it: the new head
+carries no review at all, so `review / require-clean-verdict` reports nothing
+rather than reporting a stale pass.
+Comment `/review` again after the last push of every round, and read the
+verdict off that commit's own check runs.
+
 Re-enabling the agent takes three steps, not two: uncomment `claude.yml`'s own
 trigger block (`issue_comment`, `pull_request_review_comment`, `issues`,
 `pull_request_review`), delete the job's `if: false`, and delete the `@claude`

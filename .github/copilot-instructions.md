@@ -430,6 +430,12 @@ produces the reply rather than silence.
 Either way the commenter must be a non-bot
 `OWNER`, `MEMBER`, or `COLLABORATOR`.
 
+A request reviews one commit, and its `review / *` check runs attach to that
+commit. A later push moves the head and leaves the new one with no review at
+all, so `require-clean-verdict` reports nothing rather than a stale pass.
+Comment again after the last push of each round, and read the verdict off that
+commit's own check runs.
+
 The `@claude` branch of that gate is local to this repository and exists only
 because the agent is off (#285). Re-enabling the agent means uncommenting
 `claude.yml`'s own trigger block (`issue_comment`,
