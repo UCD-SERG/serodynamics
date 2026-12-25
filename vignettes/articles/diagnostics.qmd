@@ -1,0 +1,274 @@
+---
+title: "Reading the MCMC diagnostics"
+format: html
+---
+
+```{r}
+#| include: false
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+## What the diagnostics answer
+
+A fitted `{serodynamics}` model is a set of posterior draws, not a point
+estimate, so the first question about it is not "what does it say?" but
+"should I believe the draws at all?".
+The package answers that with four plots, each of which asks a different
+question:
+
+| Function | Question |
+|---|---|
+| `plot_trace()` | Did the chains wander over the same region, or get stuck? |
+| `plot_density()` | Did the chains end up with the same posterior? |
+| `plot_rhat()` | How far apart are the chains, relative to their own spread? |
+| `plot_ess()` | How many independent draws is this correlated sample worth? |
+
+A fifth plot, `plot_residuals()`, asks a different kind of question
+altogether: whether the fitted curves describe the observed antibody
+measurements.
+A model can sample perfectly and still fit badly, so that check is
+complementary to the four below rather than an alternative to them.
+
+```{r}
+#| label: setup
+#| message: false
+#| warning: false
+library(serodynamics)
+```
+
+The examples use `nepal_sees_jags_output`, a model that ships with the
+package, so that this article does not re-fit anything.
+It holds the draws for two strata, `typhi` and `paratyphi`, from the SEES
+typhoid study in Nepal.
+
+```{r}
+#| label: load-model
+fitted_model <- nepal_sees_jags_output |>
+  suppressWarnings()
+
+chains <- attr(fitted_model, "nChains")
+iterations <- attr(fitted_model, "nIterations")
+c(chains = chains, iterations = iterations)
+```
+
+By default, each of these functions returns one plot per antigen-isotype and
+stratum, as a nested list.
+The examples below ask for a single combination, which returns the plot
+itself.
+
+This example model is a short demonstration run, and its own diagnostics do
+not all pass: three of its five curve parameters have an Rhat just under the
+conventional 1.10 line, and effective sample sizes of a few percent of the
+draws.
+That makes it a more useful illustration than a model that has converged
+cleanly, because the failures below are the ones the plots are meant to
+catch.
+It also means the figures here should not be read as a target to aim for.
+
+## Which draws are being diagnosed
+
+The curve parameters are estimated for each participant and for the
+population; the plots default to neither.
+They show `"newperson"`, the predictive distribution for an individual drawn
+from the fitted population, which is the quantity most of the package's
+downstream functions use.
+
+That matters when reading a diagnostic: a chain for `"newperson"` inherits
+whatever the population-level parameters are doing, so poor mixing there is
+usually a symptom of something upstream rather than a problem of its own.
+
+## Trace plots
+
+`plot_trace()` draws each chain's value against its iteration.
+What you are looking for is a band of noise, with the chains overlapping and
+no drift, excursion, or flat stretch.
+The example below asks for `alpha`, one of the three parameters this model
+struggled with, so the figure shows what that looks like rather than what
+success looks like.
+
+```{r}
+#| label: trace
+#| fig-height: 4
+plot_trace(
+  fitted_model,
+  iso = "HlyE_IgA",
+  param = "alpha",
+  strat = "typhi"
+)
+```
+
+Common failures look like this:
+
+- **A trend across the whole window.** The chain had not reached the typical
+  set before the draws were kept; burn-in was too short.
+- **One chain offset from the others.** The chains found different parts of
+  the posterior and have not met. `plot_rhat()` will register this too.
+- **Long flat stretches.** Proposals are being rejected; the sampler is
+  stuck.
+
+The y axis is on the log scale, because the curve parameters are positive and
+span orders of magnitude.
+
+## Density plots
+
+`plot_density()` overlays each chain's posterior density for a parameter.
+Chains that agree are chains that have converged to the same answer; a
+density with separated modes, one per chain, is the same failure a trace plot
+shows as offset bands.
+
+```{r}
+#| label: density
+#| fig-height: 4
+plot_density(
+  fitted_model,
+  iso = "HlyE_IgA",
+  param = "alpha",
+  strat = "typhi"
+)
+```
+
+The values are shown on the log scale, which is also the scale the model
+samples the curve parameters on, so a density that is skewed here is skewed
+in the sampler's own coordinates.
+
+## Rhat
+
+`plot_rhat()` plots the potential scale reduction factor: the spread of the
+pooled chains divided by the spread within them.
+If the chains have converged on the same posterior, the two are the same and
+the statistic is near 1.
+
+```{r}
+#| label: rhat
+#| fig-height: 4
+plot_rhat(
+  fitted_model,
+  iso = "HlyE_IgA",
+  strat = "typhi"
+)
+```
+
+The conventional threshold, and the one the function's documentation states,
+is 1.10.
+That threshold is now considered too permissive.
+[Vehtari et al. (2021)](https://doi.org/10.1214/20-BA1221) show that the
+original statistic can miss a convergence failure when the chains have heavy
+tails or unequal variances, and for their rank-normalized replacement they
+recommend "only using the sample if Rhat < 1.01".
+`plot_rhat()` reports the original statistic rather than the rank-normalized
+one, so treat the two numbers as a range: under 1.01 is reassuring, over 1.10
+means the draws should not be used, and in between is a reason to run the
+chains longer before relying on a tail quantile.
+
+In the figure above, `t1` and `y1` are comfortably converged while `alpha`,
+`shape` and `y0` sit at the edge of the permissive threshold, which is what a
+run that needed more iterations looks like.
+
+An Rhat that fails for one parameter and one isotype, and passes everywhere
+else, usually points at that parameter rather than at the sampler: `shape`
+and `alpha` trade off against each other in the decay phase, so a weakly
+identified pair can mix slowly while the rest of the model is fine.
+
+## Effective sample size
+
+Draws from a Markov chain are correlated, so a run of 1,000 iterations
+carries less information than 1,000 independent draws.
+`plot_ess()` reports what proportion of the draws survive that correlation.
+
+```{r}
+#| label: ess
+#| fig-height: 4
+plot_ess(
+  fitted_model,
+  iso = "HlyE_IgA",
+  strat = "typhi"
+)
+```
+
+The axis is a proportion, so compare it against the total number of draws
+rather than against 1.
+[Vehtari et al. (2021)](https://doi.org/10.1214/20-BA1221) recommend
+"requiring that the rank-normalized ESS is greater than 400" before trusting
+what a sample implies, which for this model means a proportion of at least:
+
+```{r}
+#| label: ess-threshold
+total_draws <- chains * iterations
+400 / total_draws
+```
+
+That threshold carries the same caveat as the one for Rhat.
+`plot_ess()` calls `ggmcmc::ggs_effective()`, which by default estimates the
+effective size from the spectral density of the draws themselves, not of
+their ranks, so the number on the axis is the classical statistic rather than
+the rank-normalized one the recommendation is written for.
+The two agree closely for a well-behaved parameter and diverge for exactly
+the heavy-tailed ones where the rank-normalized version was introduced, so
+read 400 as a floor rather than a certificate.
+
+Most of this model's parameters fall well short of it either way, which is
+the same message its Rhat gave: the run was too short.
+
+A low effective sample size is not a convergence failure, it is a precision
+problem: the Monte Carlo error of a posterior summary shrinks with the square
+root of the effective size, so quadrupling it halves the error.
+The remedy is more iterations, or a longer adaptation phase, rather than a
+different model.
+
+## Checking fit as well as sampling
+
+Once the sampling diagnostics pass, `plot_residuals()` asks whether the
+fitted curves actually track the observations, by plotting each measurement's
+residual against the day it was taken.
+
+```{r}
+#| label: residuals
+#| fig-height: 5
+plot_residuals(fitted_model)
+```
+
+Residuals scattered around zero with no pattern in time mean the two-phase
+curve has captured the shape of the response.
+A run of residuals with the same sign in one part of the time axis means it
+has not, which is a question about the model rather than about the chains.
+
+## What to do when a diagnostic fails
+
+In rough order of what to try first:
+
+1. **Run longer.** More iterations raise the effective sample size directly,
+   and give a slow-mixing chain the time to cover the posterior. See the
+   `niter`, `nmc`, `nburn` and `nadapt` arguments of `run_serodynamics()`,
+   whose defaults are deliberately small so that the examples run quickly.
+2. **Look at one parameter at a time.** Pass `param` and `iso` to narrow the
+   plots to the combination that failed, rather than reading twenty panels.
+3. **Check the priors.** `prep_priors()` sets the hyperpriors for the
+   population parameters; a prior that excludes the scale of the data will
+   hold a chain away from where the likelihood wants it.
+4. **Check the data for the stratum that failed.** A stratum with few
+   participants, or with no measurements in the decay phase, gives the decay
+   parameters almost nothing to identify themselves with.
+
+Thinning is deliberately not on that list: it discards draws and, for a fixed
+amount of computation, cannot improve an effective sample size.
+
+## Session info
+
+```{r}
+#| label: session-info
+sessioninfo::session_info()
+```
+
+## Reference
+
+Vehtari, A., Gelman, A., Simpson, D., Carpenter, B., and Bürkner, P.-C.
+(2021).
+Rank-normalization, folding, and localization: An improved Rhat for assessing
+convergence of MCMC (with discussion).
+*Bayesian Analysis* 16(2), 667-718.
+<https://doi.org/10.1214/20-BA1221>

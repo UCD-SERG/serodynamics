@@ -200,7 +200,9 @@ head(fitted_model)
 
 ## Model Diagnostics
 
-After fitting the model, check convergence diagnostics:
+After fitting the model, check convergence diagnostics.
+[Reading the MCMC diagnostics](diagnostics.html) takes each of these plots in
+turn, with the thresholds to hold them to and what to do when one fails.
 
 ```{r}
 #| label: diagnostics

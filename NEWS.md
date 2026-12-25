@@ -1,5 +1,14 @@
 # serodynamics (development version)
 
+## Documentation
+
+* A new article,
+  [Reading the MCMC diagnostics](https://ucd-serg.github.io/serodynamics/articles/diagnostics.html),
+  explains what each of `plot_trace()`, `plot_density()`, `plot_rhat()`,
+  `plot_ess()` and `plot_residuals()` answers, what a failure looks like in
+  each, which thresholds to hold Rhat and the effective sample size to, and
+  what to try when one of them fails (#110).
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
