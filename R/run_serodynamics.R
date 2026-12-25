@@ -127,6 +127,8 @@
 #'   - An optional `"jags.post"` attribute, included when argument
 #'   `with_post` = TRUE.
 #' @inheritDotParams prep_priors
+#' @seealso [tbl_sum.sr_model()] for the header that printing an `sr_model`
+#'  object shows, which reports most of the above.
 #' @export
 #' @example inst/examples/run_serodynamics-examples.R
 run_serodynamics <- function(data,
