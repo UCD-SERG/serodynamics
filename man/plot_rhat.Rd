@@ -8,7 +8,8 @@ plot_rhat(
   data,
   iso = unique(data$Iso_type),
   param = unique(data$Parameter),
-  strat = unique(data$Stratification)
+  strat = unique(data$Stratification),
+  param_source = "predictive"
 )
 }
 \arguments{
@@ -30,6 +31,18 @@ specific parameter, entered with quotes. Options include:
 
 \item{strat}{Specify \link{character} string to produce plots of specific
 stratification entered in quotes.}
+
+\item{param_source}{\link{character}; which posterior draws to diagnose:
+\itemize{
+\item \code{"predictive"} (default): the predictive distribution for a new
+individual, which is the \code{"newperson"} subject in the draws. These are
+reported on the antibody response curve's own scale.
+\item \code{"population"}: the population-level \code{mu.par} draws, which requires the
+model to have been fitted with
+\code{run_serodynamics(..., with_pop_params = TRUE)}. These are reported on
+the scale the model samples them on, so \code{param = "y1"} is labeled
+\code{log(y1 - y0)} and the values can be negative.
+}}
 }
 \value{
 A \link{list} of \link[ggplot2:ggplot]{ggplot2::ggplot} objects producing dotplots with rhat

@@ -1,5 +1,15 @@
 # serodynamics (development version)
 
+## New features
+
+* `plot_trace()`, `plot_density()`, `plot_rhat()` and `plot_ess()` gained a
+  `param_source` argument, so the MCMC diagnostics can be run on the
+  population-level parameters (`param_source = "population"`) and not only on
+  the predictive distribution for a new individual (#243).
+  The population draws are diagnosed on the scale the model samples them on,
+  so they are not logged a second time and `param = "y1"` is labeled
+  `log(y1 - y0)`.
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
