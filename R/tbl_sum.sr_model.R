@@ -30,25 +30,36 @@
 #' @importFrom tibble tbl_sum
 #' @export
 tbl_sum.sr_model <- function(x, ...) {
+  dims <- sr_model_dims(x)
+  draws <- sr_model_draws(x)
+  parameters <- sr_model_values(x, "Parameter")
+  isotypes <- sr_model_values(x, "Iso_type")
+  subjects <- sr_model_values(x, "Subject")
+  strata <- sr_model_strata(x)
+  decay <- attr(x, "decay_type") |>
+    sr_model_scalar()
+  extras <- sr_model_extras(x)
+
   lines <- c(
-    "An sr_model" = sr_model_dims(x),
-    "Posterior draws" = sr_model_draws(x),
-    "Parameters" = sr_model_values(x, "Parameter"),
-    "Antigen-isotypes" = sr_model_values(x, "Iso_type"),
-    "Subjects" = sr_model_values(x, "Subject"),
-    "Strata" = sr_model_strata(x),
-    "Decay" = sr_model_scalar(attr(x, "decay_type")),
-    "Also attached" = sr_model_extras(x)
+    "An sr_model" = dims,
+    "Posterior draws" = draws,
+    "Parameters" = parameters,
+    "Antigen-isotypes" = isotypes,
+    "Subjects" = subjects,
+    "Strata" = strata,
+    "Decay" = decay,
+    "Also attached" = extras
   )
-  lines[!is.na(lines)]
+  present <- !is.na(lines)
+  lines[present]
 }
 
 sr_model_dims <- function(x) {
-  paste(
-    format(NROW(x), big.mark = ","),
-    "x",
-    format(ncol(x), big.mark = ",")
-  )
+  rows <- NROW(x) |>
+    format(big.mark = ",")
+  columns <- ncol(x) |>
+    format(big.mark = ",")
+  paste(rows, "x", columns)
 }
 
 # The sampler settings that every stratum of a fit shares, because
@@ -56,21 +67,24 @@ sr_model_dims <- function(x) {
 # out on purpose: it counts monitored nodes, which differ by stratum, and only
 # the last stratum's value survives into the returned object.
 sr_model_draws <- function(x) {
-  parts <- c(
-    chains = sr_model_count(x, "nChains", "chain"),
-    draws = sr_model_count(
-      x, "nIterations",
-      "retained draw per chain", "retained draws per chain"
-    ),
-    discarded = sr_model_count(
-      x, "nBurnin",
-      "iteration discarded (adaptation and burn-in)",
-      "iterations discarded (adaptation and burn-in)"
-    ),
-    thin = sr_model_label(x, "nThin", "thinned by")
+  chains <- sr_model_count(x, "nChains", "chain")
+  draws <- sr_model_count(
+    x, "nIterations",
+    "retained draw per chain",
+    "retained draws per chain"
   )
-  parts <- parts[!is.na(parts)]
-  if (length(parts) == 0) {
+  discarded <- sr_model_count(
+    x, "nBurnin",
+    "iteration discarded (adaptation and burn-in)",
+    "iterations discarded (adaptation and burn-in)"
+  )
+  thin <- sr_model_label(x, "nThin", "thinned by")
+
+  parts <- c(chains, draws, discarded, thin)
+  recorded <- !is.na(parts)
+  parts <- parts[recorded]
+  nothing_recorded <- length(parts) == 0
+  if (nothing_recorded) {
     return(NA_character_)
   }
   paste(parts, collapse = ", ")
@@ -78,23 +92,28 @@ sr_model_draws <- function(x) {
 
 # "2 chains", "1 chain". Both forms are given rather than derived, because the
 # head word of a phrase like "retained draw per chain" is not its last word.
-sr_model_count <- function(
-  x,
-  attribute,
-  singular,
-  plural = paste0(singular, "s")
-) {
-  value <- sr_model_scalar(attr(x, attribute))
-  if (is.na(value)) {
+sr_model_count <- function(x, attribute, singular, plural = NULL) {
+  value <- attr(x, attribute) |>
+    sr_model_scalar()
+  unrecorded <- is.na(value)
+  if (unrecorded) {
     return(NA_character_)
   }
-  paste(value, if (value == "1") singular else plural)
+  no_plural_given <- is.null(plural)
+  if (no_plural_given) {
+    plural <- paste0(singular, "s")
+  }
+  exactly_one <- value == "1"
+  noun <- if (exactly_one) singular else plural
+  paste(value, noun)
 }
 
 # "thinned by 2"; NA when the attribute is absent or not a single value.
 sr_model_label <- function(x, attribute, label) {
-  value <- sr_model_scalar(attr(x, attribute))
-  if (is.na(value)) {
+  value <- attr(x, attribute) |>
+    sr_model_scalar()
+  unrecorded <- is.na(value)
+  if (unrecorded) {
     return(NA_character_)
   }
   paste(label, value)
@@ -104,7 +123,12 @@ sr_model_label <- function(x, attribute, label) {
 # longer than one element, or itself missing. A print method must not abort on a
 # malformed object, so every attribute the header reads passes through here.
 sr_model_scalar <- function(value) {
-  if (length(value) != 1 || is.na(value)) {
+  not_one_value <- length(value) != 1
+  if (not_one_value) {
+    return(NA_character_)
+  }
+  missing_value <- is.na(value)
+  if (missing_value) {
     return(NA_character_)
   }
   format(value, big.mark = ",", trim = TRUE)
@@ -113,21 +137,31 @@ sr_model_scalar <- function(value) {
 # The distinct values of one column, truncated so that a model with hundreds of
 # subjects does not print hundreds of IDs.
 sr_model_values <- function(x, column, max_shown = 5) {
-  if (!column %in% names(x)) {
+  columns <- names(x)
+  absent <- !column %in% columns
+  if (absent) {
     return(NA_character_)
   }
-  values <- unique(x[[column]])
-  if (length(values) == 0) {
+
+  values <- x[[column]]
+  values <- unique(values)
+  count <- length(values)
+  none <- count == 0
+  if (none) {
     return(NA_character_)
   }
-  listed <- paste(utils::head(values, max_shown), collapse = ", ")
-  if (length(values) > max_shown) {
-    listed <- paste0(
-      listed, ", and ", format(length(values) - max_shown, big.mark = ","),
-      " more"
-    )
+
+  shown <- utils::head(values, max_shown)
+  listed <- paste(shown, collapse = ", ")
+  truncated <- count > max_shown
+  if (truncated) {
+    hidden <- count - max_shown
+    hidden <- format(hidden, big.mark = ",")
+    listed <- paste0(listed, ", and ", hidden, " more")
   }
-  paste0(format(length(values), big.mark = ","), " (", listed, ")")
+
+  total <- format(count, big.mark = ",")
+  paste0(total, " (", listed, ")")
 }
 
 # The stratification variable is an attribute and the strata themselves are a
@@ -135,13 +169,24 @@ sr_model_values <- function(x, column, max_shown = 5) {
 # unstratified fit still carries a `Stratification` column, holding
 # `prep_strat_list()`'s pseudo-stratum "None", and reports no strata at all.
 sr_model_strata <- function(x) {
-  strat <- sr_model_scalar(attr(x, "strat"))
-  present <- as.character(unique(x[["Stratification"]]))
-  if (is.na(strat) && identical(present, "None")) {
+  strat <- attr(x, "strat") |>
+    sr_model_scalar()
+  no_strat <- is.na(strat)
+
+  column <- x[["Stratification"]]
+  column <- unique(column)
+  column <- as.character(column)
+  pseudo_stratum <- identical(column, "None")
+
+  unstratified <- no_strat && pseudo_stratum
+  if (unstratified) {
     return(NA_character_)
   }
+
   strata <- sr_model_values(x, "Stratification")
-  if (is.na(strata) || is.na(strat)) {
+  no_column <- is.na(strata)
+  unnamed <- no_column || no_strat
+  if (unnamed) {
     return(strata)
   }
   paste0(strat, ": ", strata)
@@ -152,8 +197,11 @@ sr_model_strata <- function(x) {
 # (with_pop_params), `original_data`, and `priors`.
 sr_model_extras <- function(x) {
   optional <- c("jags.post", "population_params", "original_data", "priors")
-  present <- optional[optional %in% names(attributes(x))]
-  if (length(present) == 0) {
+  attached <- attributes(x)
+  attached <- names(attached)
+  present <- optional[optional %in% attached]
+  none <- length(present) == 0
+  if (none) {
     return(NA_character_)
   }
   paste(present, collapse = ", ")
