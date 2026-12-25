@@ -16,9 +16,60 @@ knitr::opts_chunk$set(
 # `{serodynamics}`
 
 <!-- badges: start -->
-[![Codecov test coverage](https://codecov.io/gh/UCD-SERG/serodynamics/graph/badge.svg)](https://app.codecov.io/gh/UCD-SERG/serodynamics)
+```{r}
+#| label: badges
+#| echo: false
+#| results: asis
+#| message: false
+#| warning: false
+# `badger` builds each of these from the package or repository name, so a
+# badge cannot drift from the thing it reports. Only the functions that build
+# a URL from those names are used here: `badge_last_commit()` asks the GitHub
+# API for the default branch, which would make rendering this file depend on a
+# token and a rate limit, and `badge_github_actions()` emits the legacy
+# `<repo>/workflows/<name>/badge.svg` path, which takes a workflow's name
+# rather than its file name and links to the whole Actions tab. The
+# R-CMD-check badge below is therefore still written out by hand.
+# Loading `badger` pulls in `usethis`, whose startup can print a token notice,
+# so this chunk silences messages and warnings.
+# Each badge is given an `alt` description: left out, `badger` writes
+# `[![](url)](link)`, which leaves a screen reader nothing to read out.
+repository <- "UCD-SERG/serodynamics"
+package <- "serodynamics"
+version_badge <- badger::badge_cran_release(
+  package, "blue",
+  alt = "CRAN version"
+)
+# `badge_cran_checks()` describes itself by default.
+checks_badge <- badger::badge_cran_checks(package)
+downloads_badge <- badger::badge_cran_download(
+  package, "grand-total", "blue",
+  alt = "CRAN downloads"
+)
+# `badge_cran_download()` still writes an `http://` cranlogs URL.
+downloads_badge <- sub("http://", "https://", downloads_badge, fixed = TRUE)
+# `branch` is passed explicitly because `badger` otherwise asks `usethis` for
+# the default branch, which fails in the Actions checkout that renders this
+# file: it has the pull request's merge ref checked out and no local `main`.
+coverage_badge <- badger::badge_codecov(
+  repository,
+  branch = "main",
+  alt = "Codecov test coverage"
+)
+lifecycle_badge <- badger::badge_lifecycle(
+  "experimental", "orange",
+  alt = "Lifecycle: experimental"
+)
+badges <- c(
+  version_badge,
+  checks_badge,
+  downloads_badge,
+  coverage_badge,
+  lifecycle_badge
+)
+cat(badges, sep = "\n")
+```
 [![R-CMD-check](https://github.com/UCD-SERG/serodynamics/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/UCD-SERG/serodynamics/actions/workflows/R-CMD-check.yaml)
-[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 The goal of `{serodynamics}` is to implement methods for modeling longitudinal antibody responses to infection.
