@@ -23,6 +23,10 @@
 
 ## Internal
 
+* The `claude.yml` workflow now forwards the `WORKFLOW_TOKEN` secret to the
+  reusable workflow it calls, so an agent run that edits a workflow file can
+  push the change once the agent is re-enabled (#297).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).
