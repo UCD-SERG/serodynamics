@@ -12,7 +12,7 @@ plot_predicted_curve(
   legend_obs = "Observed data",
   legend_median = "Median prediction",
   show_quantiles = TRUE,
-  log_y = FALSE,
+  log_y = TRUE,
   log_x = FALSE,
   show_all_curves = FALSE,
   alpha_samples = 0.3,
@@ -48,8 +48,12 @@ Must contain:
 \item{show_quantiles}{\link{logical}; if \link{TRUE} (default), plots the 2.5\%, 50\%,
 and 97.5\% quantiles.}
 
-\item{log_y}{\link{logical}; if \link{TRUE}, applies a \link{log10} transformation to
-the y-axis.}
+\item{log_y}{\link{logical}; if \link{TRUE} (default), applies a \link{log10}
+transformation to the y-axis.
+Antibody concentrations span orders of magnitude, and the model itself is
+fitted to \code{log(y)}, so a linear y-axis compresses the whole recovery phase
+into the bottom of the panel (#227).
+Pass \code{log_y = FALSE} for the linear axis.}
 
 \item{log_x}{\link{logical}; if \link{TRUE}, applies a \link{log10} transformation to the
 x-axis.}
@@ -129,7 +133,7 @@ p3 <- plot_predicted_curve(
 )
 print(p3)
 
-# Multi-ID, faceted plot (single antigen):
+# Multi-ID, faceted plot (single antigen), on the default log10 y-axis:
 p4 <- plot_predicted_curve(
   model           = sees_model,
   dataset         = sees_data,

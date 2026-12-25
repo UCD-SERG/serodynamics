@@ -42,7 +42,7 @@ p3 <- plot_predicted_curve(
 )
 print(p3)
 
-# Multi-ID, faceted plot (single antigen):
+# Multi-ID, faceted plot (single antigen), on the default log10 y-axis:
 p4 <- plot_predicted_curve(
   model           = sees_model,
   dataset         = sees_data,
