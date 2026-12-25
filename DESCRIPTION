@@ -35,7 +35,7 @@ Imports:
     coda,
     dplyr (>= 1.2.0),
     ggmcmc (>= 1.5.1.2),
-    ggplot2,
+    ggplot2 (>= 3.5.0),
     lifecycle,
     purrr,
     rlang,
