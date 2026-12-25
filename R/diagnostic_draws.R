@@ -33,8 +33,8 @@ prep_diagnostic_draws <- function(model,
       "Re-fit the model with ",
       "{.code run_serodynamics(..., with_pop_params = TRUE)}."
     )
-    message <- c(no_attribute, "i" = refit_hint)
-    cli::cli_abort(message, call = call)
+    abort_message <- c(no_attribute, "i" = refit_hint)
+    cli::cli_abort(abort_message, call = call)
   }
 
   draw_columns <- c(
