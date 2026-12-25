@@ -254,6 +254,10 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
   ) 
 }
 }
+\seealso{
+\code{\link[=tbl_sum.sr_model]{tbl_sum.sr_model()}} for the header that printing an \code{sr_model}
+object shows, which reports most of the above.
+}
 \author{
 Sam Schildhauer
 }

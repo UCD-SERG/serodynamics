@@ -29,6 +29,7 @@ reference:
 - title: Model seroreponse
   contents:
   - run_serodynamics
+  - tbl_sum.sr_model
 - title: Model diagnostics
   contents:
   - plot_density
