@@ -21,12 +21,18 @@ method shows above the first rows of an \code{sr_model} object, so that printing
 the output of \code{\link[=run_serodynamics]{run_serodynamics()}} reports how the samples were drawn
 instead of only how many rows the tibble has.
 
-The header reports the dimensions of the sample, the MCMC settings
-(\code{\link[=run_serodynamics]{run_serodynamics()}}'s \code{nchain}, \code{nmc}, \code{nadapt}, and \code{niter}, as recorded
-in the object's attributes), the parameters, antigen-isotypes, subjects,
-and strata present, the decay function, and which optional attributes
-(\code{\link[=run_serodynamics]{run_serodynamics()}}'s \code{with_post} and \code{with_pop_params}, among others)
-are attached.
+The header reports the dimensions of the sample; the sampler settings that
+\code{\link[=run_serodynamics]{run_serodynamics()}} records on the object, namely its \code{nchain} argument,
+the retained draws per chain (\code{nmc}), the iterations JAGS discarded before
+the first retained draw (\code{nadapt} and \code{nburn} together), and the thinning
+interval (\code{niter} divided by \code{nmc}); the parameters, antigen-isotypes,
+subjects, and strata present; the decay function; and which of the optional
+attributes (\code{\link[=run_serodynamics]{run_serodynamics()}}'s \code{with_post} and \code{with_pop_params}, among
+others) are attached.
+
+It deliberately omits the \code{nParameters} attribute, which counts monitored
+nodes. For a stratified model that attribute describes only the last
+stratum fitted, so it cannot be reported as a property of the whole object.
 
 Lines whose information is not present are omitted rather than shown empty,
 so a subset of an \code{sr_model} that no longer carries, say, a

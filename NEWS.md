@@ -3,11 +3,11 @@
 ## New features
 
 * Printing the output of `run_serodynamics()` now reports how the samples were
-  drawn: the chains, iterations, burn-in and thinning, the parameters,
-  antigen-isotypes, subjects and strata present, the decay function, and which
-  optional attributes are attached. Previously an `sr_model` object printed
-  only as a tibble of 7 columns, which said nothing about the model behind it
-  (#107).
+  drawn: the chains, the retained draws per chain, the iterations discarded
+  before sampling, the thinning interval, the parameters, antigen-isotypes,
+  subjects and strata present, the decay function, and which optional
+  attributes are attached. Previously an `sr_model` object printed only as a
+  tibble of 7 columns, which said nothing about the model behind it (#107).
 
 ## Bug fixes
 
