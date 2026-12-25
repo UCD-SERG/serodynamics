@@ -103,7 +103,7 @@ tibble::tibble(
 ```
 
 So this prior says that a typical individual starts near 2.7 units, rises by
-about 1,100 units to a peak around three days after infection, and then
+about 1,100 units to a peak about 2.7 days after infection, and then
 decays with a rate of about 0.018 and an exponent of about 1.37.
 
 `prec_hyp_param` says how firmly it says it.
@@ -232,9 +232,8 @@ For `alpha` and `shape`, published fits for the same assay are usually a
 better source than the data at hand, because the decay phase is where these
 studies have the fewest observations.
 If a stratum has no measurements beyond the peak at all, the decay parameters
-are identified by the prior alone, and the article on
-[reading the MCMC diagnostics](diagnostics.html) shows what that looks like
-in an Rhat plot.
+are identified by the prior alone, which `plot_rhat()` and `plot_density()`
+will show as a posterior that has barely moved from where the prior put it.
 
 ## The priors travel with the fit
 
