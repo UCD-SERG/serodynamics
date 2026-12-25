@@ -23,6 +23,11 @@
 
 ## Internal
 
+* `CLAUDE.md` and `.github/copilot-instructions.md` now state that code review
+  runs on request only, how to start one, and what re-enabling the agent takes.
+  An agent that waited for an automatic review verdict had no way to tell an
+  absent review from a pending one (#321).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).

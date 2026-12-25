@@ -6,6 +6,57 @@ review agent. The canonical, detailed contributor guide lives in
 **follow it** for setup, build, test, documentation, and style. This
 file adds review-specific emphasis on top of that guide.
 
+## Code review runs on request only
+
+No review runs automatically on this repository's pull requests.
+Opening a pull request, pushing to one, or marking one ready for review starts
+nothing, and no `review / claude-review` check run appears for it, so an agent
+told to wait for a clean review verdict waits forever, with nothing in the
+check-run list to show that the review is absent rather than pending.
+
+Two separate switches hold that state, and both are in this repository's
+workflows rather than in any setting:
+`claude-code-review.yml`'s `pull_request:` trigger is commented out, and
+`claude.yml`'s job carries `if: false`.
+Derive the state from the files rather than from a commit, since the two halves
+landed separately:
+
+```bash
+awk '/^on:/{f=1} f&&/^[a-z_]+:/&&!/^on:/{exit} f' .github/workflows/claude-code-review.yml
+grep -n 'if: false' .github/workflows/claude.yml
+```
+
+To start a review, comment on the pull request with either:
+
+- `/review`, which must begin the comment body, or
+- anything containing `@claude`, which this repository dispatches as well.
+
+In both cases the commenter must be a non-bot `OWNER`, `MEMBER`, or
+`COLLABORATOR`; `claude-code-review.yml`'s `dispatch-on-comment` job gates on
+exactly that.
+The `@claude` path is local to this repository and exists only because the
+agent is off: with dispatch gated on `/review` alone, every `@claude review`
+went unanswered (#285).
+
+Re-enabling the agent therefore takes three steps, not two: uncomment the
+`pull_request:` trigger, delete the job's `if: false`, and delete the `@claude`
+branch from `dispatch-on-comment`.
+That last step is not optional.
+Leaving it in place gives `@claude review` two dispatchers, the reusable
+workflow's own matcher and this repository's job, which is #277: two paid
+review runs per request, against possibly different heads, since neither waits
+for the other.
+
+Note also that `review / require-review` and `review / claude-review` must stay
+out of the branch ruleset's required checks while automatic review is off, or
+every pull request blocks on a status that never arrives.
+
+This much is stated here rather than left to
+[`.github/copilot-instructions.md`](.github/copilot-instructions.md), against
+this file's usual deference to it, because an agent auto-loads this file and
+the failure it prevents is a loop that never terminates.
+That file's "AI code review runs on request only" section carries the rest.
+
 ## ai-config plugin
 
 `.claude/settings.json` registers the
