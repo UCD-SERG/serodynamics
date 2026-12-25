@@ -1,5 +1,12 @@
 # serodynamics (development version)
 
+## Internal
+
+* `README.Rmd` now builds its CRAN, coverage, and lifecycle badges with
+  [`{badger}`](https://github.com/GuangchuangYu/badger), from the package and
+  repository names, instead of hand-written URLs (#251).
+  The README also gained CRAN version, CRAN check, and download badges.
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
