@@ -83,7 +83,10 @@ test_that(
       antigen_iso = "test",
       show_quantiles = FALSE,
       show_all_curves = TRUE,
-      facet_by_id = FALSE
+      facet_by_id = FALSE,
+      # This checks the curve's values, and `layer_data()` reports them as the
+      # scale transformed them, so the comparison needs the untransformed axis.
+      log_y = FALSE
     )
 
     exp_curve_data <- suppressWarnings(
@@ -171,5 +174,73 @@ testthat::test_that(
       facet_by_id     = TRUE
     )
     vdiffr::expect_doppelganger("predicted-curve-multi-id-4", plot_multi)
+  }
+)
+
+testthat::test_that(
+  "plot_predicted_curve() puts the y-axis on the log scale by default",
+  {
+    skip_on_cran()
+    one_draw <- tibble::tibble(
+      Chain = 1L,
+      Iteration = 1L,
+      Iso_type = "test",
+      Parameter = c("y0", "y1", "t1", "alpha", "shape"),
+      value = c(1, 10, 5, 0.1, 1.5),
+      Subject = "subject-1",
+      Stratification = "None"
+    )
+    attr(one_draw, "decay_type") <- "power"
+
+    plot_args <- list(
+      model = one_draw,
+      ids = "subject-1",
+      antigen_iso = "test",
+      show_quantiles = TRUE,
+      show_all_curves = TRUE,
+      facet_by_id = FALSE
+    )
+    default_plot <- do.call(plot_predicted_curve, plot_args)
+    linear_plot <- do.call(
+      plot_predicted_curve,
+      c(plot_args, list(log_y = FALSE))
+    )
+
+    default_y <- ggplot2::layer_scales(default_plot)$y
+    linear_y <- ggplot2::layer_scales(linear_plot)$y
+    expect_equal(default_y$get_transformation()$name, "log-10")
+    expect_equal(linear_y$get_transformation()$name, "identity")
+    expect_equal(default_plot$labels$y, "ELISA units (log scale)")
+    expect_equal(linear_plot$labels$y, "ELISA units")
+  }
+)
+
+testthat::test_that(
+  "plot_predicted_curve() accepts log_x without a lifecycle deprecation",
+  {
+    skip_on_cran()
+    one_draw <- tibble::tibble(
+      Chain = 1L,
+      Iteration = 1L,
+      Iso_type = "test",
+      Parameter = c("y0", "y1", "t1", "alpha", "shape"),
+      value = c(1, 10, 5, 0.1, 1.5),
+      Subject = "subject-1",
+      Stratification = "None"
+    )
+    attr(one_draw, "decay_type") <- "power"
+
+    log_x_plot <- plot_predicted_curve(
+      model = one_draw,
+      ids = "subject-1",
+      antigen_iso = "test",
+      show_quantiles = TRUE,
+      show_all_curves = TRUE,
+      facet_by_id = FALSE,
+      log_x = TRUE
+    )
+    # `scales::pseudo_log_trans()` names its transformation "pseudo_log".
+    x_transformation <- ggplot2::layer_scales(log_x_plot)$x
+    expect_equal(x_transformation$get_transformation()$name, "pseudo_log")
   }
 )

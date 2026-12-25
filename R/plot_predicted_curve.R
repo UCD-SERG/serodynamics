@@ -23,8 +23,12 @@
 #' @param legend_median Label for the median prediction line.
 #' @param show_quantiles [logical]; if [TRUE] (default), plots the 2.5%, 50%, 
 #' and 97.5% quantiles.
-#' @param log_y [logical]; if [TRUE], applies a [log10] transformation to 
-#' the y-axis.
+#' @param log_y [logical]; if [TRUE] (default), applies a [log10]
+#' transformation to the y-axis.
+#' Antibody concentrations span orders of magnitude, and the model itself is
+#' fitted to `log(y)`, so a linear y-axis compresses the whole recovery phase
+#' into the bottom of the panel (#227).
+#' Pass `log_y = FALSE` for the linear axis.
 #' @param log_x [logical]; if [TRUE], applies a [log10] transformation to the 
 #' x-axis.
 #' @param show_all_curves [logical]; if [TRUE], overlays all 
@@ -52,7 +56,7 @@ plot_predicted_curve <- function(model,
                                  legend_obs = "Observed data",
                                  legend_median = "Median prediction",
                                  show_quantiles = TRUE,
-                                 log_y = FALSE,
+                                 log_y = TRUE,
                                  log_x = FALSE,
                                  show_all_curves = FALSE,
                                  alpha_samples = 0.3,
@@ -251,8 +255,11 @@ plot_predicted_curve <- function(model,
   }
   if (log_x) {
     p <- p +
+      # `trans` was renamed `transform` in ggplot2 3.5.0, and the test suite
+      # turns lifecycle deprecations into errors, so the old name would make
+      # every `log_x = TRUE` call fail.
       ggplot2::scale_x_continuous(
-        trans = scales::pseudo_log_trans(sigma = 1, base = 10)
+        transform = scales::pseudo_log_trans(sigma = 1, base = 10)
       )
   }
   

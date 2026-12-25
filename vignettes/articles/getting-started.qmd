@@ -238,9 +238,10 @@ plot_predicted_curve(
   fitted_model,
   ids = serocalculator::ids(nepal_sees)[1],
   antigen_iso = nepal_sees$antigen_iso[1],
-  dataset = nepal_sees, # Original data set to overlay raw data
-  log_y = TRUE # Plotting Y-axis on the log scale
+  dataset = nepal_sees # Original data set to overlay raw data
 )
+# The y-axis is on the log scale by default; pass `log_y = FALSE` for a linear
+# one.
 
 ```
 
