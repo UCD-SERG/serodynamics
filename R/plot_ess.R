@@ -12,7 +12,8 @@
 #'  - y0 = baseline antibody concentration
 #'  - y1 = peak antibody concentration
 #'  - t1 = time to peak
-#'  - shape = shape parameter
+#'  - shape = the exponent of the power-law decay, shown as `r` in the
+#'    plots
 #'  - alpha = decay rate
 #' @param data A [list] outputted from [run_serodynamics()].
 #' @param iso Specify [character] string to produce plots of only a
@@ -23,10 +24,12 @@
 #' - `y0` = posterior estimate of baseline antibody concentration
 #' - `y1` = posterior estimate of peak antibody concentration
 #' - `t1` = posterior estimate of time to peak
-#' - `shape` = posterior estimate of shape parameter
+#' - `shape` = posterior estimate of the exponent of the power-law decay,
+#'   shown as `r` in the plots
 #' - `alpha` = posterior estimate of decay rate
 #' @param strat Specify [character] string to produce plots of specific
 #' stratification entered in quotes.
+#' @inheritSection serodynamics-package Parameter notation
 #' @return A [list] of [ggplot2::ggplot] objects showing the 
 #' proportion of effective samples taken/total samples taken for all parameter
 #' iso combinations. The estimate with the highest proportion of effective
@@ -71,8 +74,10 @@ plot_ess <- function(data,
         ggplot2::labs(title = "Effective sample size",
                       subtitle = plot_title_fun(i, j),
                       x = "Proportion of effective samples") +
-        ggplot2::scale_y_discrete(limits = c("alpha", "shape", "t1", "y1", 
-                                             "y0"))
+        ggplot2::scale_y_discrete(
+          limits = subject_params,
+          labels = display_param
+        )
       eff_out[[j]] <- eff
     }
     eff_strat_list[[i]] <- eff_out

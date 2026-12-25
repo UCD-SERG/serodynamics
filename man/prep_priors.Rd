@@ -27,7 +27,8 @@ specified by the user, representing the following parameters:
 \item y1 = peak antibody concentration
 \item t1 = time to peak
 \item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
+\item r = the exponent of the power-law decay, monitored by the JAGS model
+under the name \code{shape} (If running \code{decay_type == "exponential"} no shape
 parameter needs to be specified).
 When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
 used.
@@ -36,14 +37,16 @@ used.
 \item{prec_hyp_param}{A \link{numeric} \link{vector} of 5 values corresponding to
 hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
 representing prior covariance of uncertainty around \code{mu_hyp_param}.
-Will be 5 values long corresponding to the 5 estimated parameters
+Will be 5 values long corresponding to the 5 estimated parameters, in the
+same order as \code{mu_hyp_param} (y0, y1, t1, alpha, r)
 (4 values when \code{decay_type = "exponential"}).}
 
 \item{omega_param}{A \link{numeric} \link{vector} of 5 values corresponding to the
 diagonal entries representing the Wishart hyperprior
 distributions of \code{prec_hyp_param}, describing how much we expect parameters
 to vary between individuals.
-Will be 5 values long corresponding to the 5 estimated parameters
+Will be 5 values long corresponding to the 5 estimated parameters, in the
+same order as \code{mu_hyp_param} (y0, y1, t1, alpha, r)
 (4 values when \code{decay_type = "exponential"}).}
 
 \item{wishdf_param}{An \link{integer} \link{vector} of 1 value specifying the degrees
@@ -107,6 +110,34 @@ for the Wishart distribution used in the subject-level precision prior.
 Takes multiple \link{vector} inputs to allow for modifiable priors.
 Priors must be specified as an option in \code{run_serodynamics()}.
 }
+\section{Parameter notation}{
+
+The antibody response curve has five subject-level parameters. The names
+below are the ones the package uses; a few of them have a second name, so
+this is the mapping.
+\itemize{
+\item \code{y0}: baseline antibody concentration.
+\item \code{y1}: peak antibody concentration, equal to \code{y0} plus the increase above
+baseline.
+\item \code{t1}: time to peak.
+\item \code{alpha}: decay rate.
+\item \code{r}: the exponent of the power-law decay. The JAGS model monitors this
+parameter under the name \code{shape}
+(\code{inst/extdata/model.jags}), so \code{shape} is what the \code{Parameter} column of
+an \code{sr_model} object holds and what \code{\link[=plot_rhat]{plot_rhat()}}, \code{\link[=plot_ess]{plot_ess()}},
+\code{\link[=plot_density]{plot_density()}} and \code{\link[=plot_trace]{plot_trace()}} accept in their \code{param} argument.
+Everything a reader sees says \code{r}: the plots label it \code{r},
+\code{\link[=postprocess_jags_output]{postprocess_jags_output()}} renames the column to \code{r} on export, and
+\code{\link[serocalculator:as_sr_params]{serocalculator::as_sr_params()}} expects \code{r}. The exponential decay model
+does not estimate it, and reports \code{shape = 1} so that the output keeps a
+common structure.
+}
+
+\code{rho} is not another name for \code{r}. It is a separate derived quantity,
+\code{rho = 1 / (r - 1)}, used inside the plasma-cell decay-rate density that
+\code{wdens()} evaluates.
+}
+
 \examples{
 
 prep_priors(max_antigens = 2,

@@ -11,7 +11,8 @@
 #'  - y0 = baseline antibody concentration
 #'  - y1 = peak antibody concentration
 #'  - t1 = time to peak
-#'  - shape = shape parameter
+#'  - shape = the exponent of the power-law decay, shown as `r` in the
+#'    plots
 #'  - alpha = decay rate
 #' @param data A [list] outputted from [run_serodynamics()].
 #' @param iso Specify [character] string to produce plots of only a
@@ -20,12 +21,14 @@
 #' @param param Specify [character] string to produce plots of only a
 #' specific parameter, entered with quotes. Options include:
 #' - `alpha` = posterior estimate of decay rate
-#' - `shape` = posterior estimate of shape parameter
+#' - `shape` = posterior estimate of the exponent of the power-law decay,
+#'   shown as `r` in the plots
 #' - `t1` = posterior estimate of time to peak
 #' - `y0` = posterior estimate of baseline antibody concentration
 #' - `y1` = posterior estimate of peak antibody concentration
 #' @param strat Specify [character] string to produce plots of specific
 #' stratification entered in quotes.
+#' @inheritSection serodynamics-package Parameter notation
 #' @return A [list] of [ggplot2::ggplot] objects producing trace
 #' plots for all the specified input.
 #' @export
@@ -60,8 +63,8 @@ plot_trace <- function(data,
       visualize_jags_plot <- visualize_jags_plot |>
         # Changing parameter name to reflect the input
         dplyr::mutate(Parameter = paste0("iso = ", j, ", parameter = ",
-                                         .data$Parameter, ", strat = ",
-                                         i))
+                                         display_param(.data$Parameter),
+                                         ", strat = ", i))
       # Assigning attributes, which are needed to run ggs_density
       attributes(visualize_jags_plot) <- c(attributes(visualize_jags_plot),
                                            attributes_jags)

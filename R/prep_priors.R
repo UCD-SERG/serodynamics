@@ -13,20 +13,23 @@
 #'    - y1 = peak antibody concentration
 #'    - t1 = time to peak
 #'    - alpha = decay rate 
-#'    - r = shape parameter (If running `decay_type == "exponential"` no shape
+#'    - r = the exponent of the power-law decay, monitored by the JAGS model
+#'    under the name `shape` (If running `decay_type == "exponential"` no shape
 #'    parameter needs to be specified).
 #' When `decay_type = "exponential"` only 4 parameters (y0, y1, t1, alpha) are 
 #' used.
 #' @param prec_hyp_param A [numeric] [vector] of 5 values corresponding to
 #' hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
 #' representing prior covariance of uncertainty around `mu_hyp_param`.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
+#' Will be 5 values long corresponding to the 5 estimated parameters, in the
+#' same order as `mu_hyp_param` (y0, y1, t1, alpha, r)
 #' (4 values when `decay_type = "exponential"`).
 #' @param omega_param A [numeric] [vector] of 5 values corresponding to the
 #' diagonal entries representing the Wishart hyperprior
 #' distributions of `prec_hyp_param`, describing how much we expect parameters
 #' to vary between individuals.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
+#' Will be 5 values long corresponding to the 5 estimated parameters, in the
+#' same order as `mu_hyp_param` (y0, y1, t1, alpha, r)
 #' (4 values when `decay_type = "exponential"`).
 #' @param wishdf_param An [integer] [vector] of 1 value specifying the degrees
 #' of freedom for the Wishart hyperprior distribution of `prec_hyp_param`.
@@ -40,6 +43,7 @@
 #' (i.e. inverse variance) representing prior beliefs of individual variation.
 #' Must be 2 values long.
 #' @inheritParams run_serodynamics decay_type
+#' @inheritSection serodynamics-package Parameter notation
 #'
 #' @returns A "curve_params_priors" object 
 #' (a subclass of [list] with the inputs to `prep_priors()` attached 
@@ -140,18 +144,18 @@ prep_priors <- function(max_antigens,
     "omega" = omega,
     "wishdf" = wishdf,
     "prec.logy.hyp" = prec_logy_hyp
-  ) |>
-    structure(
-              class = c("curve_params_priors", "list"))
+  )
+  class(prepped_priors) <- c("curve_params_priors", "list")
   # Creating two objects in a list, one will be used in run_serodynamics and
   # the other will be attached to run_serodynamics output as an attribute.
-  prepped_priors <- prepped_priors |> 
-    structure("used_priors" = list(
-                                   mu_hyp_param = mu_hyp_param,
-                                   prec_hyp_param = prec_hyp_param,
-                                   omega_param = omega_param,
-                                   wishdf_param = wishdf_param,
-                                   prec_logy_hyp_param = prec_logy_hyp_param))
+  used_priors <- list(
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param
+  )
+  attr(prepped_priors, "used_priors") <- used_priors
 
   return(prepped_priors)
 }
