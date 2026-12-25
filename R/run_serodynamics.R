@@ -162,142 +162,56 @@ run_serodynamics <- function(data,
   ## Creating output list for jags.post
   jags_post_final <- list()
 
-  # For loop for running stratifications
+  # Each stratum is fitted on its own, and the strata are stacked afterwards.
+  # `fit` and `processed` keep the last stratum's values after the loop:
+  # the MCMC attributes and the priors are the same for every stratum.
   for (i in strat_list) {
-    # Creating if else statement for running the loop
-    if (is.na(strat)) {
-      dl_sub <- data
-    } else {
-      dl_sub <- data |>
-        dplyr::filter(.data[[strat]] == i)
-    }
+    fit <- subset_stratum(data, strat, i) |>
+      fit_one_stratum(
+        file_mod = file_mod,
+        decay_type = decay_type,
+        nchain = nchain,
+        nadapt = nadapt,
+        nburn = nburn,
+        nmc = nmc,
+        niter = niter,
+        with_pop_params = with_pop_params,
+        ...
+      )
 
-    # prepare data for modeline
-    longdata <- prep_data(dl_sub)
-    priorspec <- prep_priors(max_antigens = longdata$n_antigen_isos,
-                             decay_type = decay_type,
-                             ...)
+    # The raw output is kept per stratification,
+    # and returned only when `with_post` asks for it.
+    jags_post_final[[as.character(i)]] <- fit$jags_post
 
-    # inputs for jags model
-    nchains <- nchain # nr of MC chains to run simultaneously
-    nburnin <- nburn # nr of iterations to use for burn-in
-    nthin <- round(niter / nmc) # thinning needed to produce nmc from niter
-
-    tomonitor <- get_decay_monitors(decay_type, with_pop_params)
-
-    jags_post <- runjags::run.jags(
-      model = file_mod,
-      data = c(longdata, priorspec),
-      inits = initsfunction,
-      method = "parallel",
-      adapt = nadapt,
-      burnin = nburnin,
-      thin = nthin,
-      sample = nmc,
-      n.chains = nchains,
-      monitor = tomonitor,
-      summarise = FALSE
-    )
-    # Assigning the raw jags output to a list.
-    # This object will include a raw output for the jags.post for each
-    # stratification and will only be included if specified. 
-    jags_post_final[[as.character(i)]] <- jags_post
-
-    # Unpacking and cleaning MCMC output.
-    jags_packed <- ggmcmc::ggs(jags_post[["mcmc"]])
-
-    # Adding attributes
-    mod_atts <- attributes(jags_packed)
-    # Select necessary attributes by name for robustness across platforms
-    mod_atts <- mod_atts[c("nChains", "nParameters", "nIterations",
-                           "nBurnin", "nThin")]
-    
-    # extracting antigen-iso combinations to correctly number
-    # them by the order they are estimated by the program.
-    iso_dat <- tibble::tibble(
-      Iso_type = attr(longdata, "antigens"),
-      Subnum = as.character(seq_along(attr(longdata, "antigens")))
-    )
-    
-    # Unpacking the mcmc object
-    jags_unpacked <- unpack_jags(jags_packed)
-    
-    # Merging isodat in to ensure we are classifying antigen_iso.
-    jags_unpacked <- dplyr::left_join(jags_unpacked, iso_dat,
-                                      by = "Subnum",
-                                      relationship = "many-to-one")
-
-    # Optionally relabel prec.logy Parameter by isotype so that grouping by
-    # Parameter in population_params distinguishes per-isotype precision.
-    if (with_pop_params && preclogy_per_iso) {
-      jags_unpacked <- relabel_preclogy_iso(jags_unpacked)
-    }
-
-    # Adding in ID name
-    ids <- tibble::tibble(
-      Subject_mcmc = as.character(attr(longdata, "ids")),
-      Subject = as.character(seq_along(attr(longdata, "ids")))
-    )
-    jags_final <- reconcile_subject_ids(jags_unpacked, ids)
-    jags_final <- add_fixed_exponential_shape(
-      jags_final,
-      decay_type
+    processed <- postprocess_jags_fit(
+      jags_post = fit$jags_post,
+      longdata = fit$longdata,
+      decay_type = decay_type,
+      with_pop_params = with_pop_params,
+      preclogy_per_iso = preclogy_per_iso
     )
 
-    # Creating a label for the stratification, if there is one.
-    # If not, will add in "None".
+    # Labelling the stratification, or "None" when there is none.
+    jags_final <- processed$jags_final
     jags_final$Stratification <- i
-    # Creating output as a data frame with the
-    # jags output results for each stratification rbinded.
     jags_out <- dplyr::bind_rows(jags_out, jags_final)
   }
-  
-  if (with_pop_params) {
-    # Preparing population parameters
-    population_params <- prep_popparams(jags_out)
-    population_params <- population_params[, c(
-      "Iteration", "Chain", "Parameter", "Iso_type",
-      "Stratification", "Population_Parameter", "value"
-    )]
-  
-    # Taking out population parameters
-    jags_out <- ex_popparams(jags_out)
-  }
-  
-  # Making output a tibble and restructuring.
-  jags_out <- jags_out[, c("Iteration", "Chain", "Parameter", "Iso_type",
-                           "Stratification", "Subject", "value")]
-  jags_out <- rebuild_sr_model_attributes(jags_out, mod_atts)
-  
-  # Adding population parameters optionally and priors in as attributes
-  if (with_pop_params) {
-    jags_out <- jags_out |>
-      structure(population_params = population_params)
-  }
-  # Record priors and decay type used
-  jags_out <- jags_out |>
-    structure(
-      priors = attributes(priorspec)$used_priors,
-      decay_type = decay_type
-    )
-  
-  # Prepping original data to be added as an attribute
-  original_data <- data |>
-    dplyr::select(
-      dplyr::all_of(attr(data, "id_var")),
-      dplyr::all_of(attr(data, "biomarker_var")),
-      dplyr::all_of(attr(data, "timeindays")),
-      dplyr::all_of(attr(data, "value_var")),
-      dplyr::any_of(if (is.na(strat)) NULL else strat)
-    )
-  
-  jags_out <- jags_out |>
-    structure(original_data = original_data, strat = strat)
 
-  # Conditionally adding jags.post
-  if (with_post) {
-    jags_out <- jags_out |>
-      structure(jags.post = jags_post_final)
+  population_params <- NULL
+  if (with_pop_params) {
+    split <- split_population_params(jags_out)
+    population_params <- split$population_params
+    jags_out <- split$jags_out
   }
-  return(jags_out)
+
+  attach_sr_model_attributes(
+    jags_out,
+    mod_atts = processed$mod_atts,
+    priorspec = fit$priorspec,
+    decay_type = decay_type,
+    data = data,
+    strat = strat,
+    population_params = population_params,
+    jags_post = if (with_post) jags_post_final else NULL
+  )
 }
