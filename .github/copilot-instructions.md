@@ -398,11 +398,63 @@ The following workflows run on every PR. **All must pass** for merge:
 
 10. **copilot-setup-steps.yml**: Configures the GitHub Copilot coding agent's environment automatically. Runs when Copilot starts work, when the workflow file changes, or via manual dispatch. Not a required check for PR merges. See "Copilot Setup Workflow" section for details. (~5-10 min)
 
+### AI code review runs on request only
+
+Neither of the two Claude workflows runs on ordinary PR activity:
+
+- **claude-code-review.yml**: the `pull_request:` trigger is commented out, so
+  no review starts when a PR is opened, pushed to, reopened, or marked ready.
+  A review starts from a comment (`dispatch-on-comment`) or a
+  `workflow_dispatch`, and nothing else.
+- **claude.yml**: the `@claude` agent job carries `if: false`, which is a
+  second, independent switch. The reactive triggers are commented out as well,
+  and `workflow_dispatch:` remains only because GitHub rejects a workflow file
+  with no `on:` key.
+
+The consequence worth knowing before you wait on anything: no
+`review / claude-review` check run appears for an ordinary PR, so an absent
+review and a pending one look identical in the check-run list.
+
+To start a review, comment `/review` as a standalone leading token (it must
+begin the body and be followed by whitespace or nothing, so `/reviewer` does
+not count), or `@claude review`. A comment that merely contains the string
+`@claude` does not start one: the job's pre-filter lets it through, but the
+dispatch step asks `Morrison-Lab/gha`'s `detect-review-request` action whether
+the mention is a review request rather than an agent task. A mention that is
+not a review request usually draws a reply saying the agent is off, but a
+second action, `detect-bot-mention`, first decides whether the `@claude` text
+is really addressed to the bot, and a mention it rules out --- one quoted in
+prose or in a code block --- is skipped with no reply. That step is
+`continue-on-error` and an empty result counts as genuine, so an error there
+produces the reply rather than silence.
+Either way the commenter must be a non-bot
+`OWNER`, `MEMBER`, or `COLLABORATOR`.
+
+A request reviews one commit, and its `review / *` check runs attach to that
+commit. A later push moves the head and leaves the new one with no review at
+all, so `require-clean-verdict` reports nothing rather than a stale pass.
+Comment again after the last push of each round, and read the verdict off that
+commit's own check runs.
+
+The `@claude` branch of that gate is local to this repository and exists only
+because the agent is off (#285). Re-enabling the agent means uncommenting
+`claude.yml`'s own trigger block (`issue_comment`,
+`pull_request_review_comment`, `issues`, `pull_request_review`), deleting the
+job's `if: false`, **and** deleting that `@claude` branch; skipping the last
+step gives one request two dispatchers and two paid review runs (#277).
+Re-enabling automatic review on PR events is the separate step of uncommenting
+`claude-code-review.yml`'s `pull_request:` trigger.
+
+While automatic review is off, keep `review / require-review` and
+`review / claude-review` out of the branch ruleset's required checks, or every
+PR blocks on a status that never arrives.
+
 ### PR Commands
 
 Team members can trigger actions by commenting on PRs:
 - `/document` - Runs `roxygen2::roxygenise()` and commits changes
 - `/style` - Runs `styler::style_pkg()` and commits changes
+- `/review` - Dispatches a Claude code review (see above)
 
 ## Repository Structure
 
