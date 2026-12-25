@@ -28,24 +28,33 @@ grep -n 'if: false' .github/workflows/claude.yml
 
 To start a review, comment on the pull request with either:
 
-- `/review`, which must begin the comment body, or
-- anything containing `@claude`, which this repository dispatches as well.
+- `/review` as a standalone leading token: it must begin the body, and be
+  followed by whitespace or nothing, so `/reviewer` does not count; or
+- an `@claude review` mention. A comment merely containing the string
+  `@claude` is not enough. `dispatch-on-comment`'s pre-filter lets it through,
+  but the dispatch step then asks `Morrison-Lab/gha`'s `detect-review-request`
+  action whether the mention is a review request rather than an agent task, and
+  only a review request dispatches. Anything else gets a reply saying the agent
+  is off.
 
 In both cases the commenter must be a non-bot `OWNER`, `MEMBER`, or
-`COLLABORATOR`; `claude-code-review.yml`'s `dispatch-on-comment` job gates on
-exactly that.
+`COLLABORATOR`; the `dispatch-on-comment` job gates on exactly that.
 The `@claude` path is local to this repository and exists only because the
 agent is off: with dispatch gated on `/review` alone, every `@claude review`
 went unanswered (#285).
 
-Re-enabling the agent therefore takes three steps, not two: uncomment the
-`pull_request:` trigger, delete the job's `if: false`, and delete the `@claude`
-branch from `dispatch-on-comment`.
+Re-enabling the agent takes three steps, not two: uncomment `claude.yml`'s own
+trigger block (`issue_comment`, `pull_request_review_comment`, `issues`,
+`pull_request_review`), delete the job's `if: false`, and delete the `@claude`
+branch from `claude-code-review.yml`'s `dispatch-on-comment`.
 That last step is not optional.
 Leaving it in place gives `@claude review` two dispatchers, the reusable
 workflow's own matcher and this repository's job, which is #277: two paid
 review runs per request, against possibly different heads, since neither waits
 for the other.
+
+Re-enabling automatic review on pull request events is a separate switch:
+uncomment `claude-code-review.yml`'s `pull_request:` trigger.
 
 Note also that `review / require-review` and `review / claude-review` must stay
 out of the branch ruleset's required checks while automatic review is off, or

@@ -415,15 +415,23 @@ The consequence worth knowing before you wait on anything: no
 `review / claude-review` check run appears for an ordinary PR, so an absent
 review and a pending one look identical in the check-run list.
 
-To start a review, comment `/review` (which must begin the comment body) or any
-comment containing `@claude`. Either way the commenter must be a non-bot
+To start a review, comment `/review` as a standalone leading token (it must
+begin the body and be followed by whitespace or nothing, so `/reviewer` does
+not count), or `@claude review`. A comment that merely contains the string
+`@claude` does not start one: the job's pre-filter lets it through, but the
+dispatch step asks `Morrison-Lab/gha`'s `detect-review-request` action whether
+the mention is a review request rather than an agent task, and replies that the
+agent is off when it is not. Either way the commenter must be a non-bot
 `OWNER`, `MEMBER`, or `COLLABORATOR`.
 
 The `@claude` branch of that gate is local to this repository and exists only
-because the agent is off (#285). Re-enabling the agent means uncommenting the
-`pull_request:` trigger, deleting the job's `if: false`, **and** deleting that
-`@claude` branch; skipping the last step gives one request two dispatchers and
-two paid review runs (#277).
+because the agent is off (#285). Re-enabling the agent means uncommenting
+`claude.yml`'s own trigger block (`issue_comment`,
+`pull_request_review_comment`, `issues`, `pull_request_review`), deleting the
+job's `if: false`, **and** deleting that `@claude` branch; skipping the last
+step gives one request two dispatchers and two paid review runs (#277).
+Re-enabling automatic review on PR events is the separate step of uncommenting
+`claude-code-review.yml`'s `pull_request:` trigger.
 
 While automatic review is off, keep `review / require-review` and
 `review / claude-review` out of the branch ruleset's required checks, or every
