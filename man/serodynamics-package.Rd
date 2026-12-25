@@ -8,6 +8,34 @@
 \description{
 Implements Bayesian hierarchical models for estimating antibody kinetic parameters from longitudinal serological data. Fits two-phase within-host models capturing antibody rise, peak, and decay following pathogen infection, using 'JAGS' for posterior inference. Designed as the upstream companion to the 'serocalculator' package for end-to-end seroepidemiological analysis. Methods are described in Teunis and colleagues (2016) \doi{10.1016/j.epidem.2016.04.001} and Teunis and van Eijkeren (2020) \doi{10.1002/sim.8578}.
 }
+\section{Parameter notation}{
+
+The antibody response curve has five subject-level parameters. The names
+below are the ones the package uses; a few of them have a second name, so
+this is the mapping.
+\itemize{
+\item \code{y0}: baseline antibody concentration.
+\item \code{y1}: peak antibody concentration, equal to \code{y0} plus the increase above
+baseline.
+\item \code{t1}: time to peak.
+\item \code{alpha}: decay rate.
+\item \code{r}: the exponent of the power-law decay. The JAGS model monitors this
+parameter under the name \code{shape}
+(\code{inst/extdata/model.jags}), so \code{shape} is what the \code{Parameter} column of
+an \code{sr_model} object holds and what \code{\link[=plot_rhat]{plot_rhat()}}, \code{\link[=plot_ess]{plot_ess()}},
+\code{\link[=plot_density]{plot_density()}} and \code{\link[=plot_trace]{plot_trace()}} accept in their \code{param} argument.
+Everything a reader sees says \code{r}: the plots label it \code{r},
+\code{\link[=postprocess_jags_output]{postprocess_jags_output()}} renames the column to \code{r} on export, and
+\code{\link[serocalculator:as_sr_params]{serocalculator::as_sr_params()}} expects \code{r}. The exponential decay model
+does not estimate it, and reports \code{shape = 1} so that the output keeps a
+common structure.
+}
+
+\code{rho} is not another name for \code{r}. It is a separate derived quantity,
+\code{rho = 1 / (r - 1)}, used inside the plasma-cell decay-rate density that
+\code{wdens()} evaluates.
+}
+
 \seealso{
 Useful links:
 \itemize{

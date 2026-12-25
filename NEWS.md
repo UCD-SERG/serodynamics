@@ -1,5 +1,20 @@
 # serodynamics (development version)
 
+## New features
+
+* `plot_rhat()`, `plot_ess()`, `plot_density()` and `plot_trace()` now label
+  the decay shape parameter `r`, the name used by the documentation, by the
+  exported `curve_params` column, and by `serocalculator`. The plots showed it
+  as `shape`, the name the JAGS model monitors it under, so a figure and its
+  caption disagreed. The `Parameter` column and the plots' `param` argument are
+  unchanged: both still use `shape` (#293).
+
+* `?serodynamics` now has a "Parameter notation" section mapping the two names
+  to each other, noting that the exponential model reports `shape = 1` as a
+  fixed value, and distinguishing both from `rho = 1 / (r - 1)`, a separate
+  derived quantity. `prep_priors()`, and the four diagnostic plots, inherit
+  that section (#293).
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.

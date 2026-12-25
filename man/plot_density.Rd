@@ -22,7 +22,8 @@ all antigen/antibody combinations.}
 specific parameter, entered with quotes. Options include:
 \itemize{
 \item \code{alpha} = posterior estimate of decay rate
-\item \code{shape} = posterior estimate of shape parameter
+\item \code{shape} = posterior estimate of the exponent of the power-law decay,
+shown as \code{r} in the plots
 \item \code{t1} = posterior estimate of time to peak
 \item \code{y0} = posterior estimate of baseline antibody concentration
 \item \code{y1} = posterior estimate of peak antibody concentration
@@ -46,10 +47,39 @@ The antibody dynamic curve includes the following parameters:
 \item y0 = baseline antibody concentration
 \item y1 = peak antibody concentration
 \item t1 = time to peak
-\item shape = shape parameter
+\item shape = the exponent of the power-law decay, shown as \code{r} in the
+plots
 \item alpha = decay rate
 }
 }
+\section{Parameter notation}{
+
+The antibody response curve has five subject-level parameters. The names
+below are the ones the package uses; a few of them have a second name, so
+this is the mapping.
+\itemize{
+\item \code{y0}: baseline antibody concentration.
+\item \code{y1}: peak antibody concentration, equal to \code{y0} plus the increase above
+baseline.
+\item \code{t1}: time to peak.
+\item \code{alpha}: decay rate.
+\item \code{r}: the exponent of the power-law decay. The JAGS model monitors this
+parameter under the name \code{shape}
+(\code{inst/extdata/model.jags}), so \code{shape} is what the \code{Parameter} column of
+an \code{sr_model} object holds and what \code{\link[=plot_rhat]{plot_rhat()}}, \code{\link[=plot_ess]{plot_ess()}},
+\code{\link[=plot_density]{plot_density()}} and \code{\link[=plot_trace]{plot_trace()}} accept in their \code{param} argument.
+Everything a reader sees says \code{r}: the plots label it \code{r},
+\code{\link[=postprocess_jags_output]{postprocess_jags_output()}} renames the column to \code{r} on export, and
+\code{\link[serocalculator:as_sr_params]{serocalculator::as_sr_params()}} expects \code{r}. The exponential decay model
+does not estimate it, and reports \code{shape = 1} so that the output keeps a
+common structure.
+}
+
+\code{rho} is not another name for \code{r}. It is a separate derived quantity,
+\code{rho = 1 / (r - 1)}, used inside the plasma-cell decay-rate density that
+\code{wdens()} evaluates.
+}
+
 \examples{
 
 data <- serodynamics::nepal_sees_jags_output
