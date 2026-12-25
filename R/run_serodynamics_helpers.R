@@ -23,9 +23,12 @@ fit_one_stratum <- function(dl_sub,
   # thinning needed to produce nmc samples from niter iterations
   nthin <- round(niter / nmc)
 
+  jags_data <- c(longdata, priorspec)
+  monitors <- get_decay_monitors(decay_type, with_pop_params)
+
   jags_post <- runjags::run.jags(
     model = file_mod,
-    data = c(longdata, priorspec),
+    data = jags_data,
     inits = initsfunction,
     method = "parallel",
     adapt = nadapt,
@@ -33,7 +36,7 @@ fit_one_stratum <- function(dl_sub,
     thin = nthin,
     sample = nmc,
     n.chains = nchain,
-    monitor = get_decay_monitors(decay_type, with_pop_params),
+    monitor = monitors,
     summarise = FALSE
   )
 
@@ -61,9 +64,12 @@ postprocess_jags_fit <- function(jags_post,
 
   # extracting antigen-iso combinations to correctly number
   # them by the order they are estimated by the program.
+  antigens <- attr(longdata, "antigens")
+  antigen_numbers <- seq_along(antigens) |>
+    as.character()
   iso_dat <- tibble::tibble(
-    Iso_type = attr(longdata, "antigens"),
-    Subnum = as.character(seq_along(attr(longdata, "antigens")))
+    Iso_type = antigens,
+    Subnum = antigen_numbers
   )
 
   jags_unpacked <- jags_packed |>
@@ -76,13 +82,18 @@ postprocess_jags_fit <- function(jags_post,
 
   # Optionally relabel prec.logy Parameter by isotype so that grouping by
   # Parameter in population_params distinguishes per-isotype precision.
-  if (with_pop_params && preclogy_per_iso) {
+  relabel_preclogy <- with_pop_params && preclogy_per_iso
+  if (relabel_preclogy) {
     jags_unpacked <- relabel_preclogy_iso(jags_unpacked)
   }
 
+  subject_ids <- attr(longdata, "ids") |>
+    as.character()
+  subject_numbers <- seq_along(subject_ids) |>
+    as.character()
   ids <- tibble::tibble(
-    Subject_mcmc = as.character(attr(longdata, "ids")),
-    Subject = as.character(seq_along(attr(longdata, "ids")))
+    Subject_mcmc = subject_ids,
+    Subject = subject_numbers
   )
 
   jags_final <- jags_unpacked |>
@@ -103,13 +114,18 @@ attach_sr_model_attributes <- function(jags_out,
                                        strat,
                                        population_params = NULL,
                                        jags_post = NULL) {
-  jags_out <- jags_out[, c(
+  draw_columns <- c(
     "Iteration", "Chain", "Parameter", "Iso_type",
     "Stratification", "Subject", "value"
-  )]
+  )
+  # Base `[` rather than dplyr::select(): this is the subsetting the refactor
+  # preserves, and every attribute it leaves behind is rebuilt on the next
+  # line.
+  jags_out <- jags_out[, draw_columns] # nolint: base_subset_linter.
   jags_out <- rebuild_sr_model_attributes(jags_out, mod_atts)
 
-  if (!is.null(population_params)) {
+  has_population_params <- !is.null(population_params)
+  if (has_population_params) {
     jags_out <- jags_out |>
       structure(population_params = population_params)
   }
@@ -117,24 +133,30 @@ attach_sr_model_attributes <- function(jags_out,
   # The stratification column, when there is one, is kept so that
   # `plot_residuals()` and friends can compute fitted values and residuals
   # from the draws, through `calc_fit_mod()`.
+  unstratified <- is.na(strat)
+  strat_column <- if (unstratified) NULL else strat
+  id_var <- attr(data, "id_var")
+  biomarker_var <- attr(data, "biomarker_var")
+  time_var <- attr(data, "timeindays")
+  value_var <- attr(data, "value_var")
+  data_columns <- c(id_var, biomarker_var, time_var, value_var)
   original_data <- data |>
     dplyr::select(
-      dplyr::all_of(attr(data, "id_var")),
-      dplyr::all_of(attr(data, "biomarker_var")),
-      dplyr::all_of(attr(data, "timeindays")),
-      dplyr::all_of(attr(data, "value_var")),
-      dplyr::any_of(if (is.na(strat)) NULL else strat)
+      dplyr::all_of(data_columns),
+      dplyr::any_of(strat_column)
     )
 
+  used_priors <- attributes(priorspec)$used_priors
   jags_out <- jags_out |>
     structure(
-      priors = attributes(priorspec)$used_priors,
+      priors = used_priors,
       decay_type = decay_type,
       original_data = original_data,
       strat = strat
     )
 
-  if (!is.null(jags_post)) {
+  has_jags_post <- !is.null(jags_post)
+  if (has_jags_post) {
     jags_out <- jags_out |>
       structure(jags.post = jags_post)
   }
@@ -145,7 +167,8 @@ attach_sr_model_attributes <- function(jags_out,
 # Splits off one stratum's rows, or returns the whole dataset when the fit is
 # unstratified.
 subset_stratum <- function(data, strat, stratum) {
-  if (is.na(strat)) {
+  unstratified <- is.na(strat)
+  if (unstratified) {
     return(data)
   }
 
@@ -158,13 +181,18 @@ subset_stratum <- function(data, strat, stratum) {
 # Pulls the population parameters out of the draws, returning them in the
 # column order `run_serodynamics()` documents alongside the remaining draws.
 split_population_params <- function(jags_out) {
-  population_params <- prep_popparams(jags_out)[, c(
+  population_columns <- c(
     "Iteration", "Chain", "Parameter", "Iso_type",
     "Stratification", "Population_Parameter", "value"
-  )]
+  )
+  all_population_params <- prep_popparams(jags_out)
+  # Base `[` for the same reason as in attach_sr_model_attributes().
+  population_params <-
+    all_population_params[, population_columns] # nolint: base_subset_linter.
+  remaining_draws <- ex_popparams(jags_out)
 
   list(
     population_params = population_params,
-    jags_out = ex_popparams(jags_out)
+    jags_out = remaining_draws
   )
 }

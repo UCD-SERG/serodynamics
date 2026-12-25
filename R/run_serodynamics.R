@@ -169,8 +169,9 @@ run_serodynamics <- function(data,
   # and biomarkers, so the attribute names the last stratum's count. That is
   # how the function behaved before this decomposition.
   for (i in strat_list) {
+    dl_sub <- subset_stratum(data, strat, i)
     fit <- fit_one_stratum(
-      dl_sub = subset_stratum(data, strat, i),
+      dl_sub = dl_sub,
       file_mod = file_mod,
       decay_type = decay_type,
       nchain = nchain,
