@@ -91,13 +91,14 @@ test_that(
     )
     expect_equal(exp_params$shape, 1)
 
+    single_time_point <- c(10, 10)
     exp_plot <- plot_serocurve(
       model = exp_model,
       antigen_iso = "test",
       strat = "None",
       param_source = "population",
       show_ci = FALSE,
-      xlim = c(10, 10),
+      xlim = single_time_point,
       # The check below compares the plotted value with `ab()`'s own output, so
       # it needs the concentration itself rather than its log.
       log_y = FALSE
