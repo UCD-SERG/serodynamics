@@ -8,7 +8,7 @@
 # `labels` argument, so that the data itself keeps the name `run_serodynamics()`
 # returns.
 display_param <- function(parameter) {
-  dplyr::case_match(parameter, "shape" ~ "r", .default = parameter)
+  dplyr::recode_values(parameter, "shape" ~ "r", default = parameter)
 }
 
 # The subject-level parameters, in the order the diagnostic plots show them.
