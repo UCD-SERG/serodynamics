@@ -34,8 +34,13 @@ To start a review, comment on the pull request with either:
   `@claude` is not enough. `dispatch-on-comment`'s pre-filter lets it through,
   but the dispatch step then asks `Morrison-Lab/gha`'s `detect-review-request`
   action whether the mention is a review request rather than an agent task, and
-  only a review request dispatches. Anything else gets a reply saying the agent
-  is off.
+  only a review request dispatches. A mention that is not a review request
+  usually gets a reply saying the agent is off, but not always: a second action,
+  `detect-bot-mention`, decides whether the `@claude` text is really addressed
+  to the bot, and a mention it rules out, such as one quoted in prose or in a
+  code block, is skipped without a reply. That step is
+  `continue-on-error`, and an empty result counts as genuine, so an error there
+  produces the reply rather than silence.
 
 In both cases the commenter must be a non-bot `OWNER`, `MEMBER`, or
 `COLLABORATOR`; the `dispatch-on-comment` job gates on exactly that.

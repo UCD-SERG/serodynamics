@@ -420,8 +420,14 @@ begin the body and be followed by whitespace or nothing, so `/reviewer` does
 not count), or `@claude review`. A comment that merely contains the string
 `@claude` does not start one: the job's pre-filter lets it through, but the
 dispatch step asks `Morrison-Lab/gha`'s `detect-review-request` action whether
-the mention is a review request rather than an agent task, and replies that the
-agent is off when it is not. Either way the commenter must be a non-bot
+the mention is a review request rather than an agent task. A mention that is
+not a review request usually draws a reply saying the agent is off, but a
+second action, `detect-bot-mention`, first decides whether the `@claude` text
+is really addressed to the bot, and a mention it rules out --- one quoted in
+prose or in a code block --- is skipped with no reply. That step is
+`continue-on-error` and an empty result counts as genuine, so an error there
+produces the reply rather than silence.
+Either way the commenter must be a non-bot
 `OWNER`, `MEMBER`, or `COLLABORATOR`.
 
 The `@claude` branch of that gate is local to this repository and exists only
