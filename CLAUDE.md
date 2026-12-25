@@ -21,9 +21,13 @@ On a local checkout Claude Code does not install it: the marketplace
 registers once you accept the workspace trust dialog, but a GitHub-sourced
 plugin enabled only by a repo's `.claude/settings.json` is never installed
 automatically (Claude Code v2.1.195+), so run
-`claude plugin install ai-config@Morrison-Lab` once, and refresh it with
-`claude plugin update ai-config@Morrison-Lab` (auto-update is off by default
-for third-party marketplaces).
+`claude plugin install ai-config@Morrison-Lab` once.
+After that it refreshes itself: the marketplace entry sets
+`"autoUpdate": true`, which Claude Code honours from a settings file of any
+scope, so it updates the plugin in the background during a session and the new
+version loads at the next session start (or on `/reload-plugins`).
+Third-party marketplaces are otherwise not refreshed at all, which is why the
+field is set here rather than left to the default.
 
 The `@claude` CI reviewer cannot get the plugin from `.claude/settings.json`
 (a headless run in an untrusted checkout ignores the repo's

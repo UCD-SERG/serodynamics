@@ -23,6 +23,11 @@
 
 ## Internal
 
+* The `Morrison-Lab` plugin marketplace entry in `.claude/settings.json` now
+  sets `"autoUpdate": true`, so a contributor's installed copy of the
+  `ai-config` plugin refreshes in the background instead of only when they
+  run `claude plugin update` by hand (#318).
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).
