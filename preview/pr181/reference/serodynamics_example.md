@@ -1,7 +1,7 @@
 # Get path to an example file
 
 The
-[serodynamics](https://ucd-serg.github.io/serodynamics/preview/pr181/reference/serodynamics-package.md)
+[serodynamics](https:/ucd-serg.github.io/serodynamics/preview/pr181/reference/serodynamics-package.md)
 package comes bundled with a number of sample files in its
 `inst/extdata` directory. This `serodynamics_example()` function make
 those sample files easy to access.
@@ -38,6 +38,7 @@ serodynamics_example()
 #> [1] "SEES_Case_Nepal_ForSeroKinetics_02-13-2025.csv"
 #> [2] "model.dobson.jags"                             
 #> [3] "model.jags"                                    
+#> [4] "model_exp.jags"                                
 serodynamics_example(
   "SEES_Case_Nepal_ForSeroKinetics_02-13-2025.csv")
 #> /home/runner/work/_temp/Library/serodynamics/extdata/SEES_Case_Nepal_ForSeroKinetics_02-13-2025.csv

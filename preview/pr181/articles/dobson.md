@@ -5,11 +5,11 @@
 library(serodynamics)
 library(rjags)
 #> Loading required package: coda
-#> Linked to JAGS 4.3.2
-#> Loaded modules: basemod,bugs
+#> Linked to JAGS 5.0.2
+#> Loaded modules: basemod,bugs,diag
 library(runjags)
 runjags::findJAGS()
-#> [1] "/usr/bin/jags"
+#> [1] "/usr/local/bin/jags"
 ```
 
 ``` r
@@ -40,10 +40,10 @@ jags_post0 <- run.jags(
 jags_post0$mcmc |> as.array() |> head()
 #>       chain
 #> iter        [,1]      [,2]
-#>   5001 0.5846868 0.5503324
-#>   5002 0.5766205 0.5624546
-#>   5003 0.6519825 0.6281445
-#>   5004 0.5982584 0.6042740
-#>   5005 0.6118631 0.5834004
-#>   5006 0.5656352 0.6063249
+#>   5001 0.5505509 0.5529854
+#>   5002 0.5967098 0.5899652
+#>   5003 0.5382984 0.6684646
+#>   5004 0.6431922 0.6102995
+#>   5005 0.6395495 0.5982907
+#>   5006 0.5603257 0.6231297
 ```

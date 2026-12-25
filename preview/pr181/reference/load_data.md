@@ -1,8 +1,8 @@
 # load and format data
 
-Load and format typhoid case data from a CSV file into a structured list
-for use with JAGS Bayesian modeling. The function processes longitudinal
-antibody measurements across multiple biomarkers and visits.
+Read typhoid case data from a wide-format CSV file, with one row per
+participant and one column per biomarker and visit, and arrange it, with
+default priors, as the input list for the JAGS model.
 
 ## Usage
 
@@ -41,5 +41,5 @@ a [list](https://rdrr.io/r/base/list.html) with the following elements:
 
 - `ndim` = number of parameters to model(y0, y1, t1, alpha, shape)
 
-- `my.hyp`, `prec.hyp`, `omega` and `wishdf` are all parameters to
+- `mu.hyp`, `prec.hyp`, `omega` and `wishdf` are all parameters to
   describe the shape of priors for (y0, y1, t1, alpha, shape)

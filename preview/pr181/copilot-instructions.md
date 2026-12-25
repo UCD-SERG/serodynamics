@@ -11,10 +11,23 @@ peak, shape parameter, and decay rate.
 - **Type**: R package (statistical modeling)
 - **Size**: ~121MB, ~209 files, ~76 R source files, ~1,664 lines of R
   code
-- **Language**: R (\>= 4.1.0)
+- **Language**: R (\>= 4.3.0)
 - **Key Dependencies**: runjags, rjags, JAGS 4.3.1, serocalculator,
   ggmcmc, dplyr, ggplot2
 - **Lifecycle**: Experimental (under active development)
+
+## Lab-Wide Guidance
+
+**Follow the guidance in the [UCD-SeRG Lab
+Manual](https://ucd-serg.github.io/lab-manual/)**, which provides
+comprehensive best practices for: - Culture and conduct -
+Communication - Reproducibility - Code repositories and version
+control - Coding practices and style - Working with big data - Quarto
+and documentation - GitHub workflows - Reproducible environments - Code
+and data publication - AI tools usage - And more
+
+If the web version is inaccessible, refer to the [source files on
+GitHub](https://github.com/UCD-SERG/lab-manual) for easier reading.
 
 ## Critical Setup Requirements
 
@@ -34,8 +47,9 @@ The copilot-setup-steps.yml workflow:
 1.  **Installs system dependencies**: All required Ubuntu packages for R
     package development (libcurl, libssl, libxml2, graphics libraries,
     etc.)
-2.  **Installs JAGS 4.3.1**: The required Bayesian MCMC system library
-3.  **Sets up R (\>= 4.1.0)**: Installs the R release version that meets
+2.  **Installs JAGS 5**: The required Bayesian MCMC system library,
+    through `.github/actions/setup-jags`
+3.  **Sets up R (\>= 4.3.0)**: Installs the R release version that meets
     the package’s minimum requirement
 4.  **Installs R package dependencies**: All Imports, Suggests, and
     development dependencies from DESCRIPTION
@@ -64,7 +78,7 @@ the CI workflows:
   development work, not for CI testing
 - **Scope**: Runs on ubuntu-latest only, while CI workflows test on
   multiple platforms (Ubuntu, macOS, Windows) and R versions (release,
-  devel, oldrel-1)
+  devel, oldrel-1, and 4.3, the oldest supported version)
 - **Alignment**: Uses the same JAGS installation and R setup approach as
   the R-CMD-check.yaml workflow, ensuring consistency
 - **Timeout**: Limited to 55 minutes (Copilot maximum is 59 minutes)
@@ -76,7 +90,7 @@ The workflow includes detailed verification logging:
 - **JAGS verification**: Checks system JAGS command availability, R
   interface package versions (rjags, runjags), and runs
   [`runjags::testjags()`](https://rdrr.io/pkg/runjags/man/testjags.html)
-- **R version check**: Ensures R \>= 4.1.0 requirement is met
+- **R version check**: Ensures R \>= 4.3.0 requirement is met
 - **Package verification**: Lists key installed packages (devtools,
   rjags, runjags, rcmdcheck, lintr, spelling, testthat)
 
@@ -118,7 +132,7 @@ R packages pre-installed.
 To use Docker:
 
 ``` bash
-# Pull the rocker/verse image (includes R >= 4.1.0, tidyverse, devtools, and more)
+# Pull the rocker/verse image (includes R >= 4.3.0, tidyverse, devtools, and more)
 docker pull rocker/verse:latest
 
 # Run container with repository mounted
@@ -155,9 +169,9 @@ on a pull request.** This ensures you avoid issues caused by missing
 dependencies or environment misconfiguration during the development
 process.
 
-#### Installing R (\>= 4.1.0)
+#### Installing R (\>= 4.3.0)
 
-The package requires R version 4.1.0 or higher. Install R for your
+The package requires R version 4.3.0 or higher. Install R for your
 platform:
 
 - **Ubuntu/Linux**:
@@ -296,12 +310,30 @@ docker exec serodynamics-dev R -e 'runjags::testjags()'
 - **Windows**: Download from
   <https://sourceforge.net/project/mcmc-jags/JAGS/4.x/Windows/JAGS-4.3.1.exe>
 
-After installing JAGS, install the R interface:
+After installing JAGS, install the R interface. Which form to use
+depends on the platform, matching what
+`.github/workflows/R-CMD-check.yaml` and
+`.github/workflows/test-coverage.yaml` do (see \#308):
 
-``` r
+- **macOS/Linux**: build from source, so that `rjags` links against the
+  JAGS library you just installed.
 
-install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
-```
+  ``` r
+
+  install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
+  ```
+
+- **Windows**: install the binary, which is the default. Building from
+  source on Windows requires a matching Rtools toolchain and is not what
+  CI does.
+
+  ``` r
+
+  install.packages("rjags", repos = "https://cloud.r-project.org")
+  ```
+
+The Docker snippet above uses `type = "source"` unconditionally because
+that container is Linux.
 
 Verify installation with:
 
@@ -427,9 +459,10 @@ Custom words are in `inst/WORDLIST`.
 The following workflows run on every PR. **All must pass** for merge:
 
 1.  **R-CMD-check.yaml**: Runs R CMD check on Ubuntu (release, devel,
-    oldrel-1), macOS (release), and Windows (release). Installs JAGS on
-    all platforms. Fails on any NOTE. Build args include `--no-manual`
-    and `--compact-vignettes=gs+qpdf`. (~10-15 min)
+    oldrel-1, and 4.3, the oldest supported version), macOS (release),
+    and Windows (release). Installs JAGS on all platforms. Fails on any
+    NOTE. Build args include `--no-manual` and
+    `--compact-vignettes=gs+qpdf`. (~10-15 min)
 
 2.  **lint-changed-files.yaml**: Lints only files changed in the PR
     using lintr with custom `.lintr.R` config. Fails if
@@ -444,10 +477,9 @@ The following workflows run on every PR. **All must pass** for merge:
 5.  **check-readme.yaml**: Renders README.Rmd and verifies it matches
     README.md. (~2-3 min)
 
-6.  **R-check-docs.yml**: Runs
-    [`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)
-    and checks if `man/`, `NAMESPACE`, or `DESCRIPTION` changed. Fails
-    if documentation is out of sync. (~2-3 min)
+6.  **R-check-docs.yml**: Runs `roxygen2::roxygenise()` and checks if
+    `man/`, `NAMESPACE`, or `DESCRIPTION` changed. Fails if
+    documentation is out of sync. (~2-3 min)
 
 7.  **news.yaml**: Ensures NEWS.md is updated for every PR. Can be
     bypassed with `no-changelog` label. (~1 min)
@@ -469,10 +501,8 @@ The following workflows run on every PR. **All must pass** for merge:
 ### PR Commands
 
 Team members can trigger actions by commenting on PRs: - `/document` -
-Runs
-[`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)
-and commits changes - `/style` - Runs `styler::style_pkg()` and commits
-changes
+Runs `roxygen2::roxygenise()` and commits changes - `/style` - Runs
+`styler::style_pkg()` and commits changes
 
 ## Repository Structure
 
@@ -480,12 +510,12 @@ changes
 
 - **R/**: Package source code (30 R files)
 
-  - `Run_Mod.R`: Main function to run JAGS Bayesian models
+  - `run_serodynamics.R`: Main function to run JAGS Bayesian models
   - `as_case_data.R`: Convert data to case_data class
-  - `prep_data.r`, `prep_priors.R`: Data preparation for JAGS
+  - `prep_data.R`, `prep_priors.R`: Data preparation for JAGS
   - `sim_case_data.R`: Simulate case data for testing
-  - `post_summ.R`, `postprocess_jags_output.R`: Post-processing JAGS
-    results
+  - `summarize_posterior.R`, `postprocess_jags_output.R`:
+    Post-processing JAGS results
   - `plot_*.R`: Diagnostic plotting functions (trace, density, Rhat,
     effective sample size)
   - `serodynamics-package.R`: Package documentation
@@ -603,7 +633,7 @@ Choose the appropriate testing approach based on the context:
 #### When to Use Snapshot Tests
 
 Use snapshot tests (`expect_snapshot()`, `expect_snapshot_value()`, or
-[`expect_snapshot_data()`](https://ucd-serg.github.io/serodynamics/preview/pr181/reference/expect_snapshot_data.md))
+[`expect_snapshot_data()`](https:/ucd-serg.github.io/serodynamics/preview/pr181/reference/expect_snapshot_data.md))
 when: - Testing complex data structures (data.frames, lists, model
 outputs) - Validating MCMC outputs or statistical results - Output
 format stability is important - The exact values are less important than
@@ -620,7 +650,7 @@ dataset |> expect_snapshot_data(name = "sees-data")
 prepped_data |> expect_snapshot_value(style = "serialize")
 
 # For simple output or error messages
-results <- post_summ(data) |> expect_no_error()
+results <- summarize_posterior(data) |> expect_no_error()
 testthat::expect_snapshot(results)
 ```
 
@@ -661,7 +691,7 @@ expect_false(has_missing_values(complete_data))
 - **Test fixtures**: Store complex test data in
   `tests/testthat/fixtures/` for reuse
 - **Custom snapshot helpers**: Use
-  [`expect_snapshot_data()`](https://ucd-serg.github.io/serodynamics/preview/pr181/reference/expect_snapshot_data.md)
+  [`expect_snapshot_data()`](https:/ucd-serg.github.io/serodynamics/preview/pr181/reference/expect_snapshot_data.md)
   for data frames with automatic CSV snapshot and numeric precision
   control
 
@@ -679,7 +709,21 @@ expect_false(has_missing_values(complete_data))
 
 ## Code Style Guidelines
 
-- **Follow tidyverse style guide**: <https://style.tidyverse.org>
+- **Lab manual overrides tidyverse style**: Follow the [UCD-SeRG Lab
+  Manual coding-style
+  chapter](https://ucd-serg.github.io/lab-manual/coding-style.html)
+  first; fall back to the [tidyverse style
+  guide](https://style.tidyverse.org) only where the lab manual is
+  silent. Where the two conflict, the lab manual wins.
+- **Use explicit [`return()`](https://rdrr.io/r/base/function.html)
+  statements**: Per the [lab
+  manual](https://ucd-serg.github.io/lab-manual/coding-style/function-structure-and-documentation.html#explicit-return-statements)
+  (which follows the [Google R Style
+  Guide](https://google.github.io/styleguide/Rguide.html#use-explicit-returns)),
+  always end functions with `return(value)` rather than relying on R’s
+  implicit final-expression return. This overrides the tidyverse style
+  guide. Note: `return_linter` is currently disabled in `.lintr.R` for
+  flexibility on older code, but new code should use explicit returns.
 - **Use native pipe**: `|>` not `%>%`
 - **Avoid redundant logical comparisons**: Use logical values directly
   (e.g., `if (is_ready)` not `if (is_ready == TRUE)`)
@@ -718,6 +762,48 @@ expect_false(has_missing_values(complete_data))
 - **Write tidy code**: Keep code clean, readable, and well-organized.
   Follow consistent formatting, use meaningful variable names, and
   maintain logical structure
+- **Use tidy-selection, not data-masking, in selection contexts**: In
+  `select()`, `rename()`, `summarize(.by = )` / `group_by()`,
+  `across(.cols = )`, `pivot_*(names_from = )`, and join `by =`, select
+  columns named by a variable with `all_of()` / `any_of()`
+  (e.g. `select(any_of(c("a", "b", "new_name" = var)))`), and use bare
+  names or `all_of()` in `.by`. Do **not** reach for the `.data` pronoun
+  (`.data[[var]]`, `.data$x`) there — that pronoun belongs in
+  *data-masking* verbs (`mutate()`,
+  [`filter()`](https://rdrr.io/r/stats/filter.html), `summarize()`
+  expressions). Using `.data[[var]]` in a selection context is a *soft*
+  deprecation and may not warn at runtime, so it is easy to miss — but
+  it should be rewritten.
+- **Collapse branching that only varies columns**: An `if`/`else` whose
+  only job is to change which columns are selected, renamed, or joined
+  can almost always be replaced by a single `any_of()` / `all_of()`
+  selection or a single tidyselect-keyed join. Prefer one parameterized
+  pipeline over two near-identical stratified/unstratified branches.
+- **Prefer dplyr joins over base
+  [`merge()`](https://rdrr.io/r/base/merge.html)**: Use
+  [`dplyr::left_join()`](https://dplyr.tidyverse.org/reference/mutate-joins.html)
+  / `right_join()` with `by = join_by(...)` rather than
+  [`merge()`](https://rdrr.io/r/base/merge.html) for readability and
+  consistency.
+- **Always set `relationship` on dplyr joins**: Every `dplyr::*_join()`
+  call (`left_join()`, `right_join()`, `inner_join()`, `full_join()`)
+  must specify the `relationship` argument
+  (e.g. `relationship = "many-to-one"`). Declaring the expected
+  cardinality documents the join’s intent and makes an unexpected
+  many-to-many match fail loudly instead of silently duplicating rows.
+  Filtering joins (`semi_join()` / `anti_join()`) are out of scope —
+  they cannot duplicate rows. See [PR
+  \#240](https://github.com/UCD-SERG/serodynamics/pull/240/changes#diff-58597f8513171a9da41d8e6c89e4230df8879139a10dd2422aa659aa496dd29eR52-R58)
+  for an example.
+
+### Review focus: convoluted / non-idiomatic code
+
+When reviewing (human or AI), treat the three points above as in-scope
+findings, not optional nits. Beyond correctness, call out code that is
+functionally fine but unnecessarily convoluted or non-idiomatic, and
+show the simpler, more declarative form. The canonical authority is the
+[UCD-SeRG Lab Manual coding-style
+chapter](https://ucd-serg.github.io/lab-manual/coding-style.html).
 
 ## Documentation and Evidence Standards
 
@@ -766,7 +852,7 @@ rmarkdown::render("README.Rmd") # Update README
 These instructions have been validated against the actual repository
 structure, workflows, and configuration files. When making changes:
 
-1.  **ALWAYS** install R (\>= 4.1.0) and all development dependencies
+1.  **ALWAYS** install R (\>= 4.3.0) and all development dependencies
     when starting work on a PR
 2.  **ALWAYS** ensure JAGS is installed before any build/test operations
 3.  **ALWAYS** establish value-based unit tests (snapshot or explicit
