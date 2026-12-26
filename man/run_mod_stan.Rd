@@ -105,7 +105,11 @@ antigen-isotypes (biomarkers) will be modeled.}
 An \code{sr_model} class object: a subclass of \link[dplyr:tbl_df]{dplyr::tbl_df} that
 contains MCMC samples from the joint posterior distribution of the model
 parameters, conditional on the provided input \code{data},
-including the same structure as \code{run_serodynamics()}. When \code{with_post = TRUE},
+with the same columns as the output of \code{run_serodynamics()}.
+Fitted and residual values are stored as an attribute named
+\code{fitted_residuals}, where \code{run_serodynamics()} stores \code{original_data},
+\code{strat} and \code{decay_type} instead.
+When \code{with_post = TRUE},
 the raw CmdStanR fit object(s) are stored as an attribute named \code{stan.fit}.
 Note: The \code{nBurnin} attribute on the returned object reflects \code{nadapt}
 (Stan warmup iterations), not a post-warmup burnin (Stan has none).
