@@ -23,6 +23,8 @@
 
 ## Internal
 
+* Implemented multi-version documentation with dropdown menu for package versions, based on insightsengineering/tern setup. Documentation is now versioned by tags and branch, with the latest release as the default landing page.
+
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
   version of R (#315).

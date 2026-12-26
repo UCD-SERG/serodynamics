@@ -394,7 +394,7 @@ The following workflows run on every PR. **All must pass** for merge:
 
 8. **version-check.yaml**: Verifies DESCRIPTION version number increased vs. main branch. Run `usethis::use_version()` to increment. (~1 min)
 
-9. **pkgdown.yaml**: Builds pkgdown website on PR (preview), tags, and main branch pushes. Requires Quarto setup. (~5-7 min)
+9. **docs.yaml**: Builds pkgdown website on PR (preview), tags, and main branch pushes, with a menu to switch versions. Requires Quarto setup. (~5-7 min)
 
 10. **copilot-setup-steps.yml**: Configures the GitHub Copilot coding agent's environment automatically. Runs when Copilot starts work, when the workflow file changes, or via manual dispatch. Not a required check for PR merges. See "Copilot Setup Workflow" section for details. (~5-10 min)
 
