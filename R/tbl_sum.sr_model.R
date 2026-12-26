@@ -14,6 +14,11 @@
 #'  attributes ([run_serodynamics()]'s `with_post` and `with_pop_params`, among
 #'  others) are attached.
 #'
+#'  Two of those counts leave out a value that is an artefact of the fit rather
+#'  than a feature of the study. The subjects line omits `"newperson"`, the
+#'  predictive distribution for a subject with no observed data, and the strata
+#'  line omits `prep_strat_list()`'s `"None"`.
+#'
 #'  It deliberately omits the `nParameters` attribute, which counts monitored
 #'  nodes. For a stratified model that attribute describes only the last
 #'  stratum fitted, so it cannot be reported as a property of the whole object.
@@ -34,7 +39,11 @@ tbl_sum.sr_model <- function(x, ...) {
   draws <- sr_model_draws(x)
   parameters <- sr_model_values(x, "Parameter")
   isotypes <- sr_model_values(x, "Iso_type")
-  subjects <- sr_model_values(x, "Subject")
+  # "newperson" is the predictive distribution for a subject with no observed
+  # data, not one of the people in the study, so it is left out of the count
+  # and the listed IDs, as the strata line leaves out the "None"
+  # pseudo-stratum.
+  subjects <- sr_model_values(x, "Subject", exclude = "newperson")
   strata <- sr_model_strata(x)
   decay <- attr(x, "decay_type") |>
     sr_model_scalar()
@@ -73,11 +82,7 @@ sr_model_draws <- function(x) {
     "retained draw per chain",
     "retained draws per chain"
   )
-  discarded <- sr_model_count(
-    x, "nBurnin",
-    "iteration discarded (adaptation and burn-in)",
-    "iterations discarded (adaptation and burn-in)"
-  )
+  discarded <- sr_model_discarded(x)
   thin <- sr_model_label(x, "nThin", "thinned by")
 
   parts <- c(chains, draws, discarded, thin)
@@ -88,6 +93,59 @@ sr_model_draws <- function(x) {
     return(NA_character_)
   }
   paste(parts, collapse = ", ")
+}
+
+# The iterations JAGS ran before the first retained draw. This is one more than
+# `nBurnin` for every thinning interval above 1: `ggmcmc` sets `nBurnin` to the
+# first retained iteration minus `nThin`, so the attribute alone understates the
+# discarded iterations by `nThin - 1`. Measured over start values 101, 201 and
+# 1,001 crossed with thinning intervals 1, 2, 5 and 10, `nBurnin + nThin - 1`
+# equalled the first retained iteration minus one in every case.
+sr_model_discarded <- function(x) {
+  burnin <- sr_model_number(x, "nBurnin")
+  unrecorded <- is.na(burnin)
+  if (unrecorded) {
+    return(NA_character_)
+  }
+
+  # An object with no `nThin` is read as unthinned, which is what reporting
+  # `nBurnin` by itself assumed.
+  thin <- sr_model_number(x, "nThin")
+  thin_unrecorded <- is.na(thin)
+  if (thin_unrecorded) {
+    thin <- 1
+  }
+
+  discarded <- burnin + thin - 1
+  count <- format(discarded, big.mark = ",", trim = TRUE)
+  exactly_one <- discarded == 1
+  noun <- if (exactly_one) {
+    "iteration discarded (adaptation and burn-in)"
+  } else {
+    "iterations discarded (adaptation and burn-in)"
+  }
+  paste(count, noun)
+}
+
+# One attribute as a single number, or NA when it is absent, missing, not a
+# number, or longer than one element. The numeric counterpart of
+# sr_model_scalar(), for the one line that does arithmetic on two attributes
+# rather than printing one.
+sr_model_number <- function(x, attribute) {
+  value <- attr(x, attribute)
+  not_one_value <- length(value) != 1
+  if (not_one_value) {
+    return(NA_real_)
+  }
+  not_a_number <- !is.numeric(value)
+  if (not_a_number) {
+    return(NA_real_)
+  }
+  missing_value <- is.na(value)
+  if (missing_value) {
+    return(NA_real_)
+  }
+  as.numeric(value)
 }
 
 # "2 chains", "1 chain". Both forms are given rather than derived, because the
@@ -135,8 +193,10 @@ sr_model_scalar <- function(value) {
 }
 
 # The distinct values of one column, truncated so that a model with hundreds of
-# subjects does not print hundreds of IDs.
-sr_model_values <- function(x, column, max_shown = 5) {
+# subjects does not print hundreds of IDs. `exclude` drops a pseudo-value that
+# is an artefact of how the model was fitted rather than one of the things the
+# line counts.
+sr_model_values <- function(x, column, max_shown = 5, exclude = character()) {
   columns <- names(x)
   absent <- !column %in% columns
   if (absent) {
@@ -145,6 +205,7 @@ sr_model_values <- function(x, column, max_shown = 5) {
 
   values <- x[[column]]
   values <- unique(values)
+  values <- setdiff(values, exclude)
   count <- length(values)
   none <- count == 0
   if (none) {

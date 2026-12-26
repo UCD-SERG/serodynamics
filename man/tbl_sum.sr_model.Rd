@@ -30,6 +30,11 @@ subjects, and strata present; the decay function; and which of the optional
 attributes (\code{\link[=run_serodynamics]{run_serodynamics()}}'s \code{with_post} and \code{with_pop_params}, among
 others) are attached.
 
+Two of those counts leave out a value that is an artefact of the fit rather
+than a feature of the study. The subjects line omits \code{"newperson"}, the
+predictive distribution for a subject with no observed data, and the strata
+line omits \code{prep_strat_list()}'s \code{"None"}.
+
 It deliberately omits the \code{nParameters} attribute, which counts monitored
 nodes. For a stratified model that attribute describes only the last
 stratum fitted, so it cannot be reported as a property of the whole object.

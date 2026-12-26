@@ -4,12 +4,12 @@
       print(nepal_sees_jags_output, n = 3)
     Output
       # An sr_model:      70,000 x 7
-      # Posterior draws:  2 chains, 500 retained draws per chain, 199 iterations
+      # Posterior draws:  2 chains, 500 retained draws per chain, 200 iterations
       #   discarded (adaptation and burn-in), thinned by 2
       # Parameters:       5 (alpha, shape, t1, y0, y1)
       # Antigen-isotypes: 2 (HlyE_IgA, HlyE_IgG)
-      # Subjects:         6 (sees_npl_1, sees_npl_2, sees_npl_128, sees_npl_131,
-      #   sees_npl_133, and 1 more)
+      # Subjects:         5 (sees_npl_1, sees_npl_2, sees_npl_128, sees_npl_131,
+      #   sees_npl_133)
       # Strata:           bldculres: 2 (typhi, paratyphi)
       # Decay:            power
       # Also attached:    population_params, original_data, priors

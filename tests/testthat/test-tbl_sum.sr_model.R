@@ -5,7 +5,7 @@ test_that("the header describes the sample and the sampler settings", {
 
   expected_draws <- paste(
     "2 chains, 500 retained draws per chain,",
-    "199 iterations discarded (adaptation and burn-in), thinned by 2"
+    "200 iterations discarded (adaptation and burn-in), thinned by 2"
   )
   expect_equal(header[["Posterior draws"]], expected_draws)
 
@@ -43,14 +43,64 @@ test_that("printing an sr_model shows that header", {
 })
 
 test_that("a long list of values is truncated", {
+  shown <- sr_model_values(nepal_sees_jags_output, "Subject", max_shown = 2)
+
+  # Six distinct values in the column, two shown. Nothing is excluded here, so
+  # the count includes the "newperson" pseudo-subject that the header drops.
+  expect_equal(shown, "6 (sees_npl_1, sees_npl_2, and 4 more)")
+})
+
+test_that("the subjects line counts the people, not the pseudo-subject", {
+  # "newperson" is the predictive distribution for a subject with no observed
+  # data, so counting it would report one more subject than the study has.
+  subjects <- unique(nepal_sees_jags_output$Subject)
+  expect_true("newperson" %in% subjects)
+  expect_length(subjects, 6)
+
   header <- tbl_sum(nepal_sees_jags_output)
 
-  # Six subjects, five shown.
   expected <- paste(
-    "6 (sees_npl_1, sees_npl_2, sees_npl_128, sees_npl_131,",
-    "sees_npl_133, and 1 more)"
+    "5 (sees_npl_1, sees_npl_2, sees_npl_128, sees_npl_131,",
+    "sees_npl_133)"
   )
   expect_equal(header[["Subjects"]], expected)
+})
+
+test_that("a fit holding only the pseudo-subject reports no subjects", {
+  predictive_only <- dplyr::filter(
+    nepal_sees_jags_output,
+    .data$Subject == "newperson"
+  )
+
+  header <- tbl_sum(predictive_only)
+  lines <- names(header)
+
+  expect_false("Subjects" %in% lines)
+})
+
+test_that("the discarded count allows for the thinning interval", {
+  # ggmcmc records `nBurnin` as the first retained iteration minus `nThin`, so
+  # the attribute alone understates the discarded iterations by `nThin - 1`.
+  expect_equal(attr(nepal_sees_jags_output, "nBurnin"), 199)
+  expect_equal(attr(nepal_sees_jags_output, "nThin"), 2)
+
+  header <- tbl_sum(nepal_sees_jags_output)
+  expect_match(header[["Posterior draws"]], "200 iterations discarded")
+
+  unthinned <- nepal_sees_jags_output
+  attr(unthinned, "nThin") <- 1
+
+  unthinned_header <- tbl_sum(unthinned)
+  unthinned_draws <- unthinned_header[["Posterior draws"]]
+  expect_match(unthinned_draws, "199 iterations discarded")
+
+  # One discarded iteration is reported in the singular.
+  single <- nepal_sees_jags_output
+  attr(single, "nBurnin") <- 1
+  attr(single, "nThin") <- 1
+
+  single_header <- tbl_sum(single)
+  expect_match(single_header[["Posterior draws"]], "1 iteration discarded")
 })
 
 test_that("lines whose information is absent are left out", {
@@ -123,7 +173,7 @@ test_that("a malformed attribute omits its line instead of erroring", {
     expect_no_error()
 
   expected_draws <- paste(
-    "199 iterations discarded (adaptation and burn-in),",
+    "200 iterations discarded (adaptation and burn-in),",
     "thinned by 2"
   )
   expect_equal(header[["Posterior draws"]], expected_draws)
