@@ -81,8 +81,10 @@ test_that("a fit holding only the pseudo-subject reports no subjects", {
 test_that("the discarded count allows for the thinning interval", {
   # ggmcmc records `nBurnin` as the first retained iteration minus `nThin`, so
   # the attribute alone understates the discarded iterations by `nThin - 1`.
-  expect_equal(attr(nepal_sees_jags_output, "nBurnin"), 199)
-  expect_equal(attr(nepal_sees_jags_output, "nThin"), 2)
+  recorded_burnin <- attr(nepal_sees_jags_output, "nBurnin")
+  recorded_thin <- attr(nepal_sees_jags_output, "nThin")
+  expect_equal(recorded_burnin, 199)
+  expect_equal(recorded_thin, 2)
 
   header <- tbl_sum(nepal_sees_jags_output)
   expect_match(header[["Posterior draws"]], "200 iterations discarded")
