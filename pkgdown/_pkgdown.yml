@@ -41,6 +41,7 @@ reference:
   - postprocess_jags_output
 - title: Summarize seroresponse model estimates
   contents:
+  - params
   - summarize_posterior
 - title: Visualize model results
   contents:

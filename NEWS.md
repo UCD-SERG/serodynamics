@@ -1,5 +1,16 @@
 # serodynamics (development version)
 
+## New features
+
+* New `params()`, which returns the posterior samples of the curve parameters
+  (`y0`, `y1`, `t1`, `alpha`, `shape`) from an `sr_model` object, one row per
+  draw, on the scale the antibody response curve uses. These are the samples
+  `plot_serocurve()` draws its curves from; until now they could only be
+  reached by reaching into the object's attributes. `params(model)` returns the
+  predictive distribution for a new individual, and
+  `params(model, param_source = "population")` the population-level `mu.par`
+  samples (#271).
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
