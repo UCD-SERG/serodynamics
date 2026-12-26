@@ -100,7 +100,7 @@ summarize_posterior(data = serodynamics::nepal_sees_jags_output)
 #> 16 HlyE_IgG t1        typhi             7.67     6.84e+0 6.02e+0 1.59e+0 3.82e+0
 #> 17 HlyE_IgG y0        paratyphi         2.46     9.14e-1 2.33e+0 1.23e+0 1.87e+0
 #> 18 HlyE_IgG y0        typhi             2.11     1.40e+0 1.79e+0 4.79e-1 1.22e+0
-#> 19 HlyE_IgG y1        paratyphi       929.       4.52e+3 2.73e+2 2.09e+1 1.08e+2
+#> 19 HlyE_IgG y1        paratyphi       930.       4.52e+3 2.73e+2 2.09e+1 1.08e+2
 #> 20 HlyE_IgG y1        typhi           512.       9.65e+2 2.44e+2 2.77e+1 1.11e+2
 #> # ℹ 3 more variables: `50.0%` <dbl>, `75.0%` <dbl>, `97.5%` <dbl>
 ```

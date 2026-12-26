@@ -57,7 +57,11 @@ person-specific parameters for two arbitrarily-chosen subjects
 - attributes:
 
   A [list](https://rdrr.io/r/base/list.html) of `attributes` that
-  summarize the jags inputs, priors, and optional jags_post mcmc object
+  summarize the jags inputs, priors, optional jags_post mcmc object, and
+  population-level parameters. Includes a `population_params` attribute
+  with posterior samples of the population-level parameters (`mu.par`,
+  `prec.par`, `prec.logy`), indexed by `Iteration`, `Chain`,
+  `Parameter`, `Iso_type`, `Stratification`, and `Population_Parameter`.
 
 ## Source
 

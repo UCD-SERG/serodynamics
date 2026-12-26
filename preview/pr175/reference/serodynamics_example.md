@@ -39,6 +39,7 @@ serodynamics_example()
 #> [2] "model.dobson.jags"                             
 #> [3] "model.jags"                                    
 #> [4] "model.stan"                                    
+#> [5] "model_exp.jags"                                
 serodynamics_example(
   "SEES_Case_Nepal_ForSeroKinetics_02-13-2025.csv")
 #> /home/runner/work/_temp/Library/serodynamics/extdata/SEES_Case_Nepal_ForSeroKinetics_02-13-2025.csv

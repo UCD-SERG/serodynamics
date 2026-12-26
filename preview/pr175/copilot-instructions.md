@@ -14,7 +14,7 @@ Another Gibbs Sampler) via `runjags` - the original implementation -
 - **Type**: R package (statistical modeling)
 - **Size**: ~121MB, ~209 files, ~76 R source files, ~1,664 lines of R
   code
-- **Language**: R (\>= 4.1.0)
+- **Language**: R (\>= 4.3.0)
 - **Key Dependencies**: runjags, rjags, JAGS 4.3.1, serocalculator,
   ggmcmc, dplyr, ggplot2
 - **Optional Dependencies**: cmdstanr (for Stan support)
@@ -51,8 +51,9 @@ The copilot-setup-steps.yml workflow:
 1.  **Installs system dependencies**: All required Ubuntu packages for R
     package development (libcurl, libssl, libxml2, graphics libraries,
     etc.)
-2.  **Installs JAGS 4.3.1**: The required Bayesian MCMC system library
-3.  **Sets up R (\>= 4.1.0)**: Installs the R release version that meets
+2.  **Installs JAGS 5**: The required Bayesian MCMC system library,
+    through `.github/actions/setup-jags`
+3.  **Sets up R (\>= 4.3.0)**: Installs the R release version that meets
     the package’s minimum requirement
 4.  **Installs R package dependencies**: All Imports, Suggests, and
     development dependencies from DESCRIPTION
@@ -81,7 +82,7 @@ the CI workflows:
   development work, not for CI testing
 - **Scope**: Runs on ubuntu-latest only, while CI workflows test on
   multiple platforms (Ubuntu, macOS, Windows) and R versions (release,
-  devel, oldrel-1)
+  devel, oldrel-1, and 4.3, the oldest supported version)
 - **Alignment**: Uses the same JAGS installation and R setup approach as
   the R-CMD-check.yaml workflow, ensuring consistency
 - **Timeout**: Limited to 55 minutes (Copilot maximum is 59 minutes)
@@ -93,7 +94,7 @@ The workflow includes detailed verification logging:
 - **JAGS verification**: Checks system JAGS command availability, R
   interface package versions (rjags, runjags), and runs
   [`runjags::testjags()`](https://rdrr.io/pkg/runjags/man/testjags.html)
-- **R version check**: Ensures R \>= 4.1.0 requirement is met
+- **R version check**: Ensures R \>= 4.3.0 requirement is met
 - **Package verification**: Lists key installed packages (devtools,
   rjags, runjags, rcmdcheck, lintr, spelling, testthat)
 
@@ -135,7 +136,7 @@ R packages pre-installed.
 To use Docker:
 
 ``` bash
-# Pull the rocker/verse image (includes R >= 4.1.0, tidyverse, devtools, and more)
+# Pull the rocker/verse image (includes R >= 4.3.0, tidyverse, devtools, and more)
 docker pull rocker/verse:latest
 
 # Run container with repository mounted
@@ -172,9 +173,9 @@ on a pull request.** This ensures you avoid issues caused by missing
 dependencies or environment misconfiguration during the development
 process.
 
-#### Installing R (\>= 4.1.0)
+#### Installing R (\>= 4.3.0)
 
-The package requires R version 4.1.0 or higher. Install R for your
+The package requires R version 4.3.0 or higher. Install R for your
 platform:
 
 - **Ubuntu/Linux**:
@@ -316,12 +317,30 @@ docker exec serodynamics-dev R -e 'runjags::testjags()'
 - **Windows**: Download from
   <https://sourceforge.net/project/mcmc-jags/JAGS/4.x/Windows/JAGS-4.3.1.exe>
 
-After installing JAGS, install the R interface:
+After installing JAGS, install the R interface. Which form to use
+depends on the platform, matching what
+`.github/workflows/R-CMD-check.yaml` and
+`.github/workflows/test-coverage.yaml` do (see \#308):
 
-``` r
+- **macOS/Linux**: build from source, so that `rjags` links against the
+  JAGS library you just installed.
 
-install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
-```
+  ``` r
+
+  install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
+  ```
+
+- **Windows**: install the binary, which is the default. Building from
+  source on Windows requires a matching Rtools toolchain and is not what
+  CI does.
+
+  ``` r
+
+  install.packages("rjags", repos = "https://cloud.r-project.org")
+  ```
+
+The Docker snippet above uses `type = "source"` unconditionally because
+that container is Linux.
 
 Verify installation with:
 
@@ -470,9 +489,10 @@ Custom words are in `inst/WORDLIST`.
 The following workflows run on every PR. **All must pass** for merge:
 
 1.  **R-CMD-check.yaml**: Runs R CMD check on Ubuntu (release, devel,
-    oldrel-1), macOS (release), and Windows (release). Installs JAGS on
-    all platforms. Fails on any NOTE. Build args include `--no-manual`
-    and `--compact-vignettes=gs+qpdf`. (~10-15 min)
+    oldrel-1, and 4.3, the oldest supported version), macOS (release),
+    and Windows (release). Installs JAGS on all platforms. Fails on any
+    NOTE. Build args include `--no-manual` and
+    `--compact-vignettes=gs+qpdf`. (~10-15 min)
 
 2.  **lint-changed-files.yaml**: Lints only files changed in the PR
     using lintr with custom `.lintr.R` config. Fails if
@@ -487,10 +507,9 @@ The following workflows run on every PR. **All must pass** for merge:
 5.  **check-readme.yaml**: Renders README.Rmd and verifies it matches
     README.md. (~2-3 min)
 
-6.  **R-check-docs.yml**: Runs
-    [`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)
-    and checks if `man/`, `NAMESPACE`, or `DESCRIPTION` changed. Fails
-    if documentation is out of sync. (~2-3 min)
+6.  **R-check-docs.yml**: Runs `roxygen2::roxygenise()` and checks if
+    `man/`, `NAMESPACE`, or `DESCRIPTION` changed. Fails if
+    documentation is out of sync. (~2-3 min)
 
 7.  **news.yaml**: Ensures NEWS.md is updated for every PR. Can be
     bypassed with `no-changelog` label. (~1 min)
@@ -512,10 +531,8 @@ The following workflows run on every PR. **All must pass** for merge:
 ### PR Commands
 
 Team members can trigger actions by commenting on PRs: - `/document` -
-Runs
-[`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)
-and commits changes - `/style` - Runs `styler::style_pkg()` and commits
-changes
+Runs `roxygen2::roxygenise()` and commits changes - `/style` - Runs
+`styler::style_pkg()` and commits changes
 
 ## Repository Structure
 
@@ -614,8 +631,8 @@ to make snapshots platform-specific.
 ### Documentation Out of Sync
 
 **Symptom**: R-check-docs.yml workflow fails. **Solution**: Run
-[`devtools::document()`](https://devtools.r-lib.org/reference/document.html)
-locally and commit the updated `man/` and `NAMESPACE` files.
+`devtools::document()` locally and commit the updated `man/` and
+`NAMESPACE` files.
 
 ### Version Not Incremented
 
@@ -880,35 +897,28 @@ rmarkdown::render("README.Rmd") # Update README
 These instructions have been validated against the actual repository
 structure, workflows, and configuration files. When making changes:
 
-1.  **ALWAYS** install R (\>= 4.1.0) and all development dependencies
+1.  **ALWAYS** install R (\>= 4.3.0) and all development dependencies
     when starting work on a PR
 2.  **ALWAYS** ensure JAGS is installed before any build/test operations
 3.  **ALWAYS** establish value-based unit tests (snapshot or explicit
     value tests) BEFORE modifying functions
 4.  **ALWAYS** write tidy, clean, and well-organized code
-5.  **ALWAYS** run
-    [`devtools::document()`](https://devtools.r-lib.org/reference/document.html)
-    after modifying roxygen2 comments
+5.  **ALWAYS** run `devtools::document()` after modifying roxygen2
+    comments
 6.  **ALWAYS** edit README.Rmd (not README.md) for README changes
 7.  **ALWAYS** increment dev version number to be one ahead of main
     branch before requesting PR review
 8.  **ALWAYS** update NEWS.md for user-facing changes
-9.  **ALWAYS** run tests before committing
-    ([`devtools::test()`](https://devtools.r-lib.org/reference/test.html))
+9.  **ALWAYS** run tests before committing (`devtools::test()`)
 10. **ALWAYS** check and fix lintr issues in changed files in PRs before
     committing
-11. **ALWAYS** run
-    [`devtools::document()`](https://devtools.r-lib.org/reference/document.html)
-    before requesting PR review
-12. **ALWAYS** run
-    [`lintr::lint_package()`](https://lintr.r-lib.org/reference/lint.html)
-    before requesting PR review and fix all linting issues
-13. **ALWAYS** run
-    [`devtools::check()`](https://devtools.r-lib.org/reference/check.html)
-    before requesting PR review and ensure it passes with 0 errors, 0
-    warnings, 0 notes
+11. **ALWAYS** run `devtools::document()` before requesting PR review
+12. **ALWAYS** run `lintr::lint_package()` before requesting PR review
+    and fix all linting issues
+13. **ALWAYS** run `devtools::check()` before requesting PR review and
+    ensure it passes with 0 errors, 0 warnings, 0 notes
 14. **ALWAYS** make sure
-    [`spelling::spell_check_package()`](https://docs.ropensci.org/spelling//reference/spell_check_package.html)
+    [`spelling::spell_check_package()`](https://docs.ropensci.org/spelling/reference/spell_check_package.html)
     passes before requesting PR review
 15. **ALWAYS** run
     [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)

@@ -63,8 +63,8 @@
   : Trace Plot Diagnostics
 - [`plot_ess()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_ess.md)
   : Plot Effective Sample Size Diagnostics
-- [`plot_predicted_curve()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_predicted_curve.md)
-  : Generate Predicted Antibody Response Curves (Median + 95% CI)
+- [`plot_residuals()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_residuals.md)
+  : Plot Residuals Over Time
 
 ## Postprocess JAGS output
 
@@ -75,6 +75,13 @@
 
 - [`summarize_posterior()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/summarize_posterior.md)
   : Summary Table of Jags Posterior Estimates
+
+## Visualize model results
+
+- [`plot_predicted_curve()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_predicted_curve.md)
+  : Generate Predicted Antibody Response Curves (Median + 95% CI)
+- [`plot_serocurve()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_serocurve.md)
+  : Plot Estimated Serodynamic Curves at Predictive or Population Level
 
 ## Example data sets
 

@@ -29,9 +29,9 @@ prep_priors_stan(
 
   A [numeric](https://rdrr.io/r/base/numeric.html)
   [vector](https://rdrr.io/r/base/vector.html) of 5 values representing
-  the prior mean for the population level parameters parameters (y0, y1,
-  t1, alpha, shape) for each biomarker. If specified, must be 5 values
-  long, representing the following parameters:
+  the prior mean for the population level parameters (y0, y1, t1, alpha,
+  shape) for each biomarker. If specified, must be 5 values long,
+  representing the following parameters:
 
   - y0 = baseline antibody concentration (default = 1.0)
 

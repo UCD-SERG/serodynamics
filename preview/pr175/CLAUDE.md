@@ -6,6 +6,31 @@ review agent. The canonical, detailed contributor guide lives in
 — **follow it** for setup, build, test, documentation, and style. This
 file adds review-specific emphasis on top of that guide.
 
+## ai-config plugin
+
+`.claude/settings.json` registers the
+[`Morrison-Lab/ai-config`](https://github.com/Morrison-Lab/ai-config)
+Claude Code plugin marketplace — the corpus one of this file’s review
+guidelines cites (`shared/` fragments, skills, memories) — and enables
+its plugin, whose skills load as `ai-config:`-namespaced commands.
+
+On web/cloud, where `~/.claude` starts empty, Claude Code installs the
+plugin from that marketplace at every session start.
+
+On a local checkout Claude Code does not install it: the marketplace
+registers once you accept the workspace trust dialog, but a
+GitHub-sourced plugin enabled only by a repo’s `.claude/settings.json`
+is never installed automatically (Claude Code v2.1.195+), so run
+`claude plugin install ai-config@Morrison-Lab` once, and refresh it with
+`claude plugin update ai-config@Morrison-Lab` (auto-update is off by
+default for third-party marketplaces).
+
+The `@claude` CI reviewer cannot get the plugin from
+`.claude/settings.json` (a headless run in an untrusted checkout ignores
+the repo’s `extraKnownMarketplaces`); it gets the same plugin through
+`Morrison-Lab/gha`’s `claude-code-review.yml` `use-ai-config` input (on
+by default), plus any committed `.claude/skills/`.
+
 ## Lab-wide style authority
 
 Follow the [UCD-SeRG Lab Manual coding-style
@@ -61,6 +86,21 @@ form. Treat these as in-scope review findings, not optional nits:
 
 - Generally: when a more declarative tidyverse construct expresses the
   same thing with less control flow, say so and show the simpler form.
+
+- **Roxygen doc reuse and `...` passthrough.** Flag a `@param`
+  description or a prose section copy-pasted between roxygen blocks
+  instead of using [roxygen2’s tag-reuse
+  tags](https://roxygen2.r-lib.org/reference/tags-reuse.html)
+  (`@inheritParams`, `@inheritDotParams`, `@inheritSection`) — reused
+  docs stay in sync when the source function’s docs change; copy-pasted
+  docs silently drift. Also flag a wrapper function that manually
+  re-declares and relays arguments it never touches itself instead of
+  forwarding
+  [`...`](https://adv-r.hadley.nz/functions.html?q=dot-dot#fun-dot-dot-dot)
+  straight to the subfunction (documented via `@inheritDotParams`). This
+  is a global standing rule from the
+  [`Morrison-Lab/ai-config`](https://github.com/Morrison-Lab/ai-config)
+  corpus (`shared/coding/reuse-docs-and-args.md`).
 
 ## Deprecation strictness
 

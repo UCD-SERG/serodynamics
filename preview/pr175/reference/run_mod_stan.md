@@ -95,6 +95,24 @@ run_mod_stan(
   Arguments passed on to
   [`prep_priors_stan`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/prep_priors_stan.md)
 
+  `mu_hyp_param`
+
+  :   A [numeric](https://rdrr.io/r/base/numeric.html)
+      [vector](https://rdrr.io/r/base/vector.html) of 5 values
+      representing the prior mean for the population level parameters
+      (y0, y1, t1, alpha, shape) for each biomarker. If specified, must
+      be 5 values long, representing the following parameters:
+
+      - y0 = baseline antibody concentration (default = 1.0)
+
+      - y1 = peak antibody concentration (default = 7.0)
+
+      - t1 = time to peak (default = 1.0)
+
+      - alpha = decay rate (default = -4.0)
+
+      - shape = shape parameter (default = -1.0)
+
   `prec_hyp_param`
 
   :   A [numeric](https://rdrr.io/r/base/numeric.html)
@@ -107,30 +125,6 @@ run_mod_stan(
 
       - defaults: y0 = 1.0, y1 = 1/9 (~0.11), t1 = 1.0, alpha = 1/9,
         shape = 1.0
-
-  `max_antigens`
-
-  :   An [integer](https://rdrr.io/r/base/integer.html) specifying how
-      many antigen-isotypes (biomarkers) will be modeled.
-
-  `mu_hyp_param`
-
-  :   A [numeric](https://rdrr.io/r/base/numeric.html)
-      [vector](https://rdrr.io/r/base/vector.html) of 5 values
-      representing the prior mean for the population level parameters
-      parameters (y0, y1, t1, alpha, shape) for each biomarker. If
-      specified, must be 5 values long, representing the following
-      parameters:
-
-      - y0 = baseline antibody concentration (default = 1.0)
-
-      - y1 = peak antibody concentration (default = 7.0)
-
-      - t1 = time to peak (default = 1.0)
-
-      - alpha = decay rate (default = -4.0)
-
-      - shape = shape parameter (default = -1.0)
 
   `omega_param`
 
@@ -170,15 +164,24 @@ run_mod_stan(
 
       - defaults = 4.0, 1.0
 
+  `max_antigens`
+
+  :   An [integer](https://rdrr.io/r/base/integer.html) specifying how
+      many antigen-isotypes (biomarkers) will be modeled.
+
 ## Value
 
 An `sr_model` class object: a subclass of
 [dplyr::tbl_df](https://dplyr.tidyverse.org/reference/defunct.html) that
 contains MCMC samples from the joint posterior distribution of the model
-parameters, conditional on the provided input `data`, including the same
-structure as
-[`run_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_mod.md).
-When `with_post = TRUE`, the raw CmdStanR fit object(s) are stored as an
+parameters, conditional on the provided input `data`, with the same
+columns as the output of
+[`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_serodynamics.md).
+Fitted and residual values are stored as an attribute named
+`fitted_residuals`, where
+[`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_serodynamics.md)
+stores `original_data`, `strat` and `decay_type` instead. When
+`with_post = TRUE`, the raw CmdStanR fit object(s) are stored as an
 attribute named `stan.fit`. Note: The `nBurnin` attribute on the
 returned object reflects `nadapt` (Stan warmup iterations), not a
 post-warmup burnin (Stan has none).

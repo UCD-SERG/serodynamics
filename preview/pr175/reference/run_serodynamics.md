@@ -5,16 +5,21 @@
 as an MCMC Bayesian model to estimate antibody dynamic curve parameters.
 The
 [`rjags::jags.model()`](https://rdrr.io/pkg/rjags/man/jags.model.html)
-models seroresponse dynamics to an infection. The antibody dynamic curve
-includes the following parameters:
+models seroresponse dynamics to an infection. Priors are required for
+modeling and must be specified prior to running `run_serodynamics`. The
+antibody dynamic curve includes the following parameters:
 
 - y0 = baseline antibody concentration
 
-- y1 = peak antibody concentration
+- y1 = peak antibody concentration, equal to the baseline `y0` plus the
+  increase above baseline. The model's population mean (`mu_hyp_param`)
+  is placed on `log(y1 - y0)`, the log of that increase, rather than on
+  `log(y1)`.
 
 - t1 = time to peak
 
-- shape = shape parameter
+- shape = shape parameter, estimated for power decay and fixed at 1 for
+  exponential decay
 
 - alpha = decay rate
 
@@ -23,7 +28,8 @@ includes the following parameters:
 ``` r
 run_serodynamics(
   data,
-  file_mod = serodynamics_example("model.jags"),
+  file_mod = NULL,
+  decay_type = "power",
   nchain = 4,
   nadapt = 0,
   nburn = 0,
@@ -41,12 +47,48 @@ run_serodynamics(
 
 - data:
 
-  A [`base::data.frame()`](https://rdrr.io/r/base/data.frame.html) with
-  the following columns.
+  A [data.frame](https://rdrr.io/r/base/data.frame.html) of longitudinal
+  antibody measurements, with one row per biomarker measurement, as made
+  by
+  [`as_case_data()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/as_case_data.md).
+  It must contain:
+
+  - a participant ID column;
+
+  - an `antigen_iso` column naming the antigen-isotype of each
+    measurement;
+
+  - a `visit_num` column numbering each participant's visits
+    ([`as_case_data()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/as_case_data.md)
+    adds it);
+
+  - a column with the time since seroconversion (in days);
+
+  - a column with the measured antibody value.
+
+  If `strat` is used, `data` must also contain the column that `strat`
+  names.
 
 - file_mod:
 
-  The name of the file that contains model structure.
+  The model file path. If `NULL`, a built-in model file is selected
+  based on `decay_type`. If supplied, its parameterization must be
+  compatible with `decay_type`.
+
+- decay_type:
+
+  A [character](https://rdrr.io/r/base/character.html) string specifying
+  the decay function used in the model. Options are `"power"` and
+  `"exponential"`. Default is `"power"`. The `"power"` option uses
+  `y(t) = (y1^(1-shape) - (1-shape)*alpha*(t-t1))^(1/(1-shape))`. The
+  `"exponential"` option uses `y(t) = y1 * exp(-alpha*(t-t1))`. The
+  exponential model does not estimate `shape`; its processed output
+  includes `shape = 1` as a fixed value to preserve the common output
+  structure. Note:
+  [`prep_priors()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/prep_priors.md)
+  validates 5-element prior vector for power decay and 4-element prior
+  vectors for exponential decay (the fifth (`shape`) prior is excluded
+  in exponential decay).
 
 - nchain:
 
@@ -118,19 +160,22 @@ run_serodynamics(
   :   A [numeric](https://rdrr.io/r/base/numeric.html)
       [vector](https://rdrr.io/r/base/vector.html) of 5 values
       representing the prior mean for the population level parameters
-      parameters (y0, y1, t1, alpha, shape) for each biomarker. If
-      specified, must be 5 values long, representing the following
+      parameters (y0, y1, t1, alpha, shape) for each biomarker. Will be
+      5 values long specified by the user, representing the following
       parameters:
 
-      - y0 = baseline antibody concentration (default = 1.0)
+      - y0 = baseline antibody concentration
 
-      - y1 = peak antibody concentration (default = 7.0)
+      - y1 = peak antibody concentration
 
-      - t1 = time to peak (default = 1.0)
+      - t1 = time to peak
 
-      - alpha = decay rate (default = -4.0)
+      - alpha = decay rate
 
-      - shape = shape parameter (default = -1.0)
+      - shape = shape parameter (If running
+        `decay_type == "exponential"` no shape parameter needs to be
+        specified). When `decay_type = "exponential"` only 4 parameters
+        (y0, y1, t1, alpha) are used.
 
   `prec_hyp_param`
 
@@ -138,11 +183,9 @@ run_serodynamics(
       [vector](https://rdrr.io/r/base/vector.html) of 5 values
       corresponding to hyperprior diagonal entries for the precision
       matrix (i.e. inverse variance) representing prior covariance of
-      uncertainty around `mu_hyp_param`. If specified, must be 5 values
-      long:
-
-      - defaults: y0 = 1.0, y1 = 0.00001, t1 = 1.0, alpha = 0.001, shape
-        = 1.0
+      uncertainty around `mu_hyp_param`. Will be 5 values long
+      corresponding to the 5 estimated parameters (4 values when
+      `decay_type = "exponential"`).
 
   `omega_param`
 
@@ -150,20 +193,16 @@ run_serodynamics(
       [vector](https://rdrr.io/r/base/vector.html) of 5 values
       corresponding to the diagonal entries representing the Wishart
       hyperprior distributions of `prec_hyp_param`, describing how much
-      we expect parameters to vary between individuals. If specified,
-      must be 5 values long:
-
-      - defaults: y0 = 1.0, y1 = 50.0, t1 = 1.0, alpha = 10.0, shape =
-        1.0
+      we expect parameters to vary between individuals. Will be 5 values
+      long corresponding to the 5 estimated parameters (4 values when
+      `decay_type = "exponential"`).
 
   `wishdf_param`
 
   :   An [integer](https://rdrr.io/r/base/integer.html)
       [vector](https://rdrr.io/r/base/vector.html) of 1 value specifying
       the degrees of freedom for the Wishart hyperprior distribution of
-      `prec_hyp_param`. If specified, must be 1 value long.
-
-      - default = 20.0
+      `prec_hyp_param`. Must be 1 value long.
 
       - The value of `wishdf_param` controls how informative the Wishart
         prior is. Higher values lead to tighter priors on individual
@@ -177,10 +216,7 @@ run_serodynamics(
       [vector](https://rdrr.io/r/base/vector.html) of 2 values
       corresponding to hyperprior diagonal entries on the log-scale for
       the precision matrix (i.e. inverse variance) representing prior
-      beliefs of individual variation. If specified, must be 2 values
-      long:
-
-      - defaults = 4.0, 1.0
+      beliefs of individual variation. Must be 2 values long.
 
 ## Value
 
@@ -202,9 +238,10 @@ the following:
 
   - `t1` = Posterior estimate of time to peak
 
-  - `shape` = Posterior estimate of shape parameter
-
   - `alpha` = Posterior estimate of decay rate
+
+  - `shape` = shape parameter, estimated for power decay and fixed at 1
+    for exponential decay
 
 - `Iso_type` = Antibody/antigen type combination being evaluated
 
@@ -239,8 +276,11 @@ the following:
       parameter is represented:
 
       - `mu.par` = The population means of the host-specific model
-        parameters (on logarithmic scales). Note: y1 and shape are
-        transformed.
+        parameters (on logarithmic scales): `log(y0)`, `log(y1 - y0)`,
+        `log(t1)`, `log(alpha)`, and `log(shape - 1)`. `y1` and `shape`
+        are transformed this way, so these means are not on the same
+        scale as the `y1` and `shape` values above; shape is not
+        included for exponential decay.
 
       - `prec.par` = The population precision matrix of the
         hyperparameters (with diagonal elements equal to inverse
@@ -264,9 +304,20 @@ the following:
 
     - `prec_logy_hyp_param`
 
-  - `fitted_residuals`: A
-    [data.frame](https://rdrr.io/r/base/data.frame.html) containing
-    fitted and residual values for all observations.
+  - `original_data`: The original input `data`, stored so that fitted
+    and residual values can be computed on demand (e.g. by
+    [`plot_residuals()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/plot_residuals.md))
+    via
+    [`calc_fit_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/calc_fit_mod.md).
+    The attachment of `fitted_residuals` as an attribute was removed in
+    version 0.1.0.9017.
+
+  - `strat`: The stratification variable name (or
+    [NA](https://rdrr.io/r/base/NA.html) when no stratification was
+    used), stored alongside `original_data` for the same purpose.
+
+  - `decay_type`: The decay function used (`"power"` or
+    `"exponential"`).
 
   - An optional `"jags.post"` attribute, included when argument
     `with_post` = TRUE.
@@ -299,8 +350,13 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
     nburn = 100, # Number of unrecorded samples before sampling begins
     nmc = 1000,
     niter = 2000, # Number of iterations
-    strat = "strat"
-  ) # Variable to be stratified
+    strat = "strat", # Variable to be stratified
+    mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
+    prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
+    omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
+    wishdf_param = 20,
+    prec_logy_hyp_param = c(4.0, 1.0)
+  ) 
 }
 #> 
 #> Attaching package: ‘dplyr’
@@ -313,24 +369,22 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Sat Jun 27 18:29:21 2026
+#> Welcome to JAGS 5.0.2 on Sat Dec 26 05:00:20 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 3020
+#>    Fully observed stochastic nodes: 3020
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 44517
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -339,32 +393,31 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 4.3.2 on Sat Jun 27 18:30:24 2026
+#> Welcome to JAGS 5.0.2 on Sat Dec 26 05:01:34 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
+#> Loading module: diag: ok
 #> . . Reading data file data.txt
 #> . Compiling model graph
 #>    Resolving undeclared variables
 #>    Allocating nodes
 #> Graph information:
-#>    Observed stochastic nodes: 2555
+#>    Fully observed stochastic nodes: 2555
 #>    Unobserved stochastic nodes: 535
 #>    Total graph size: 39309
 #> . Reading parameter file inits1.txt
 #> . Initializing model
-#> . Adapting 100
-#> -------------------------------------------------| 100
-#> ++++++++++++++++++++++++++++++++++++++++++++++++++ 100%
-#> Adaptation incomplete.
+#> . Adaptation skipped: model is not in adaptive mode.
 #> . Updating 100
 #> -------------------------------------------------| 100
 #> ************************************************** 100%
@@ -373,8 +426,9 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
 #> ************************************************** 100%
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
-#> Warning: The adaptation phase of one or more models was not completed in 100 iterations, so the current samples may not be optimal - try increasing the number of iterations to the "adapt" argument
+#> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
 #> Coda files loaded successfully
 #> Finished running the simulation

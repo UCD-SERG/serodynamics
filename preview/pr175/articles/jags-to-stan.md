@@ -5,7 +5,7 @@
 `serodynamics` fits a within-host model of antibody kinetics to
 longitudinal data from confirmed cases \[@Teunis_2016\]. The default
 engine is **JAGS**, which samples the posterior with Gibbs sampling
-([`run_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_mod.md)).
+([`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_serodynamics.md)).
 This article introduces a second engine, **Stan**, which samples the
 same posterior with Hamiltonian Monte Carlo (HMC) through
 [`run_mod_stan()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_mod_stan.md),
@@ -71,6 +71,8 @@ simulate a small longitudinal dataset and fit it with each engine. (The
 fitting chunks are not run when this page is built, because they need
 JAGS and CmdStan installed and take a few minutes; set `eval = TRUE` to
 run them yourself.)
+[`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_serodynamics.md)
+has no default priors, so the call below sets them explicitly.
 
 ``` r
 
@@ -83,13 +85,18 @@ dat <- serocalculator::typhoid_curves_nostrat_100 |>
   dplyr::filter(antigen_iso %in% c("HlyE_IgG", "HlyE_IgA"))
 
 # JAGS (Gibbs)
-fit_jags <- run_mod(
+fit_jags <- run_serodynamics(
   data   = dat,
   nchain = 4,
   nadapt = 1000,
   nburn  = 1000,
   nmc    = 2000,
-  niter  = 2000
+  niter  = 2000,
+  mu_hyp_param        = c(1.0, 7.0, 1.0, -4.0, -1.0),
+  prec_hyp_param      = c(1.0, 0.0001, 1.0, 0.001, 1.0),
+  omega_param         = c(1.0, 50.0, 1.0, 10.0, 1.0),
+  wishdf_param        = 20,
+  prec_logy_hyp_param = c(4.0, 1.0)
 )
 
 # Stan (HMC), same data and priors
@@ -168,7 +175,7 @@ more sampler tuning.
 ## Summary
 
 - `serodynamics` can fit the within-host model with JAGS
-  ([`run_mod()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_mod.md))
+  ([`run_serodynamics()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_serodynamics.md))
   or Stan
   ([`run_mod_stan()`](https:/ucd-serg.github.io/serodynamics/preview/pr175/reference/run_mod_stan.md)),
   using the same data and the same priors.
