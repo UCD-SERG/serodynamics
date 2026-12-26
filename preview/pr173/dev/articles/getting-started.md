@@ -242,7 +242,7 @@ fitted_model <- run_serodynamics(
 #> Calling 4 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Sat Dec 26 05:08:09 2026
+#> Welcome to JAGS 5.0.2 on Sat Dec 26 06:20:35 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -457,7 +457,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Sat Dec 26 05:08:40 2026
+#> Welcome to JAGS 5.0.2 on Sat Dec 26 06:21:04 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -488,7 +488,7 @@ fitted_stratified <- run_serodynamics(
 #> Calling 2 simulations using the parallel method...
 #> Following the progress of chain 1 (the program will wait for all chains
 #> to finish before continuing):
-#> Welcome to JAGS 5.0.2 on Sat Dec 26 05:08:46 2026
+#> Welcome to JAGS 5.0.2 on Sat Dec 26 06:21:10 2026
 #> JAGS is free software and comes with ABSOLUTELY NO WARRANTY
 #> Loading module: basemod: ok
 #> Loading module: bugs: ok
@@ -510,6 +510,7 @@ fitted_stratified <- run_serodynamics(
 #> . . . . . . Updating 20
 #> . . . . Updating 0
 #> . Deleting model
+#> . Exiting JAGS
 #> All chains have finished
 #> Note: the model did not require adaptation
 #> Simulation complete.  Reading coda files...
