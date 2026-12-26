@@ -178,9 +178,14 @@ run that needed more iterations looks like.
 An Rhat that fails for one parameter and one isotype, and passes everywhere
 else, often points at that parameter rather than at the sampler.
 `alpha` and `shape` both enter the recovery phase through the same solution,
-`y(t)^(1 - r) = y1^(1 - r) - (1 - r) * alpha * (t - t1)`, so over a short
-follow-up window more than one pair of values can describe the observed decay
-about equally well.
+writing `s` for `shape`:
+
+```
+y(t)^(1 - s) = y1^(1 - s) - (1 - s) * alpha * (t - t1)
+```
+
+so over a short follow-up window more than one pair of values can describe
+the observed decay about equally well.
 Where that happens the pair can mix slowly while the rest of the model is
 fine, but the diagnostics cannot tell that apart from a sampler problem on
 their own.
