@@ -110,18 +110,19 @@ prep_priors <- function(max_antigens,
     "omega" = prior_arrays$omega,
     "wishdf" = prior_arrays$wishdf,
     "prec.logy.hyp" = prior_arrays$prec_logy_hyp
-  ) |>
-    structure(
-              class = c("curve_params_priors", "list"))
+  )
+
   # Creating two objects in a list, one will be used in run_serodynamics and
   # the other will be attached to run_serodynamics output as an attribute.
-  prepped_priors <- prepped_priors |> 
-    structure("used_priors" = list(
-                                   mu_hyp_param = mu_hyp_param,
-                                   prec_hyp_param = prec_hyp_param,
-                                   omega_param = omega_param,
-                                   wishdf_param = wishdf_param,
-                                   prec_logy_hyp_param = prec_logy_hyp_param))
+  used_priors <- list(
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param
+  )
+  prior_class <- c("curve_params_priors", "list")
 
-  return(prepped_priors)
+  prepped_priors |>
+    structure(class = prior_class, used_priors = used_priors)
 }
