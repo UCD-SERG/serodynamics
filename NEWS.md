@@ -1,5 +1,13 @@
 # serodynamics (development version)
 
+## Documentation
+
+* A new article,
+  [Choosing priors](https://ucd-serg.github.io/serodynamics/articles/priors.html),
+  explains what each argument of `prep_priors()` is a prior on, how to read it
+  on the scale the data are measured in, and how to pick values from a data
+  set (#109).
+
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
