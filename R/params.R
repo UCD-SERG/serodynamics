@@ -62,11 +62,16 @@ params.sr_model <- function(object,
   # The two sources arrive with their columns in different orders, because one
   # pivots recoded log-scale labels and the other pivots the `Parameter` column
   # as it stands. `params()` returns one order whichever source it read.
+  #
+  # Both are `all_of()`: the documented result always carries all five curve
+  # parameters, and both sources always build `shape` (the population path as
+  # the fixed 1 for exponential decay), so a missing one is a bug in the
+  # reshaping rather than a column this function should quietly drop.
   identifiers <- c("Chain", "Iteration", "Iso_type", "Stratification")
   curve_params <- c("y0", "y1", "t1", "alpha", "shape")
   samples |>
     dplyr::select(
       dplyr::all_of(identifiers),
-      dplyr::any_of(curve_params)
+      dplyr::all_of(curve_params)
     )
 }

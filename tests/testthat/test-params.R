@@ -15,11 +15,81 @@ test_that("params() returns the population-level curve parameters", {
   rows <- nrow(population)
   expect_equal(rows, 4000L)
 
-  # `y1` is the peak, so it is above the baseline it is built from.
-  above_baseline <- population$y1 > population$y0
-  above_baseline |>
-    all() |>
-    expect_true()
+  # `y1 = y0 + exp(log(y1 - y0))` makes "the peak is above the baseline" true
+  # by construction, so check instead that the back-transform reads the right
+  # log-scale label for each column: a draw's values must match the
+  # `population_params` attribute it was built from.
+  pop_params <- attr(model, "population_params")
+  first_draw <- pop_params |>
+    dplyr::filter(
+      .data$Population_Parameter == "mu.par",
+      .data$Iso_type == "HlyE_IgA",
+      .data$Stratification == "typhi",
+      .data$Chain == 1,
+      .data$Iteration == 1
+    )
+  logs <- stats::setNames(first_draw$value, first_draw$Parameter)
+
+  first_row <- population |>
+    dplyr::filter(
+      .data$Iso_type == "HlyE_IgA",
+      .data$Stratification == "typhi",
+      .data$Chain == 1,
+      .data$Iteration == 1
+    )
+
+  expected_y0 <- exp(logs[["log(y0)"]])
+  expected_t1 <- exp(logs[["log(t1)"]])
+  expected_alpha <- exp(logs[["log(alpha)"]])
+  expect_equal(first_row$y0, expected_y0)
+  expect_equal(first_row$t1, expected_t1)
+  expect_equal(first_row$alpha, expected_alpha)
+
+  # `y1` is a peak above the baseline, not the exponential of its own label.
+  rise <- exp(logs[["log(y1 - y0)"]])
+  expected_y1 <- expected_y0 + rise
+  expect_equal(first_row$y1, expected_y1)
+
+  # This fit uses power decay, so `shape` is `exp(log(shape - 1)) + 1`.
+  excess_shape <- exp(logs[["log(shape - 1)"]])
+  expected_shape <- excess_shape + 1
+  expect_equal(first_row$shape, expected_shape)
+  expect_gt(first_row$shape, 1)
+})
+
+test_that("params() names the arguments at fault for an absent subset", {
+  model <- serodynamics::nepal_sees_jags_output
+
+  # Both sources filter before reshaping, so a subset that matches nothing
+  # would otherwise fail deep in the pivot rather than say what was asked for.
+  absent_population <- function() {
+    params(model, antigen_iso = "nope", param_source = "population")
+  }
+  absent_predictive <- function() {
+    params(model, antigen_iso = "nope", param_source = "predictive")
+  }
+  absent_stratum <- function() {
+    params(model, strat = "nope", param_source = "population")
+  }
+
+  # nolint start: nested_call_linter. expect_error() has to receive the call
+  # unevaluated, so the call cannot be hoisted into a named result.
+  expect_error(
+    absent_population(),
+    regexp = "antigen_iso",
+    class = "rlang_error"
+  )
+  expect_error(
+    absent_predictive(),
+    regexp = "antigen_iso",
+    class = "rlang_error"
+  )
+  expect_error(
+    absent_stratum(),
+    regexp = "strat",
+    class = "rlang_error"
+  )
+  # nolint end
 })
 
 test_that("params() defaults to the predictive distribution", {
