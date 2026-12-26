@@ -7,14 +7,15 @@
 #' antigen-isotypes (biomarkers) will be modeled.
 #' @param mu_hyp_param A [numeric] [vector] of 5 values representing the prior
 #' mean for the population level parameters
-#' parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long 
-#' specified by the user, representing the following parameters:
+#' parameters (y0, y1, t1, alpha, shape) for each biomarker.
+#' Will be 5 values long specified by the user,
+#' representing the following parameters:
 #'    - y0 = baseline antibody concentration
 #'    - y1 = peak antibody concentration
 #'    - t1 = time to peak
 #'    - alpha = decay rate 
-#'    - r = shape parameter (If running `decay_type == "exponential"` no shape
-#'    parameter needs to be specified).
+#'    - shape = shape parameter (If running `decay_type == "exponential"`
+#'    no shape parameter needs to be specified).
 #' When `decay_type = "exponential"` only 4 parameters (y0, y1, t1, alpha) are 
 #' used.
 #' @param prec_hyp_param A [numeric] [vector] of 5 values corresponding to
@@ -50,7 +51,7 @@
 #' - "mu.hyp": A [matrix] of hyperpriors with dimensions
 #' `max_antigens` x 5 (# of parameters), representing the mean of the
 #' hyperprior distribution for the five seroresponse parameters: y0, y1, t1, 
-#' alpha, and r) (`max_antigens` x 4 when `decay_type = "exponential"`, 
+#' alpha, and shape) (`max_antigens` x 4 when `decay_type = "exponential"`, 
 #' including y0, y1, t1, and alpha).
 #' - "prec.hyp": A three-dimensional [numeric] [array] 
 #' with dimensions `max_antigens` x 5 (# of parameters), 
@@ -80,78 +81,48 @@ prep_priors <- function(max_antigens,
   
   decay_type <- match.arg(decay_type, c("power", "exponential"))
   
-  # Ensuring the length of specified priors is correct.
-  # mu_hyp_param
-  if (length(mu_hyp_param) != 5 && decay_type == "power") {
-    cli::cli_abort("Need to specify 5 priors for {.arg mu_hyp_param}")
-  } else if (length(mu_hyp_param) != 4 && decay_type == "exponential") {
-    cli::cli_abort("Need to specify 4 priors for {.arg mu_hyp_param}
-                   when {.arg decay_type} = {.val exponential}")
-  } 
-  # prec_hyp_param
-  if (length(prec_hyp_param) != 5 && decay_type == "power") {
-    cli::cli_abort("Need to specify 5 priors for {.arg prec_hyp_param}") 
-  } else if (length(prec_hyp_param) != 4 && decay_type == "exponential") {
-    cli::cli_abort("Need to specify 4 priors for {.arg prec_hyp_param}
-                   when {.arg decay_type} = {.val exponential}")
-  }
-  # omega_hyp_param
-  if (length(omega_param) != 5 && decay_type == "power") {
-    cli::cli_abort("Need to specify 5 priors for {.arg omega_param}")
-  } else if (length(omega_param) != 4 && decay_type == "exponential") {
-    cli::cli_abort("Need to specify 4 priors for {.arg omega_param}
-                   when {.arg decay_type} = {.val exponential}")
-  }
-  # wishdf_param
-  if (length(wishdf_param) != 1) {
-    cli::cli_abort("Need to specify 1 prior for {.arg wishdf_param}")
-  }
-  # prec_logy_hyp_param
-  if (length(prec_logy_hyp_param) != 2) {
-    cli::cli_abort("Need to specify 2 priors for {.arg prec_logy_hyp_param}")
-  }
+  # Validate input parameters
+  validate_prior_params(
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param,
+    decay_type = decay_type
+  )
 
+  # Initialize and fill prior arrays
+  prior_arrays <- initialize_prior_arrays(
+    max_antigens = max_antigens,
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param,
+    decay_type = decay_type
+  )
 
-  # Model parameters
-  n_params <- if (decay_type == "power") 5L else 4L
-  # Assuming 5 model parameters [ y0, y1, t1, alpha, shape], 4 if exponential
- 
-  mu_hyp <- array(NA, dim = c(max_antigens, n_params))
-  prec_hyp <- array(NA, dim = c(max_antigens, n_params, n_params))
-  omega <- array(NA, dim = c(max_antigens, n_params, n_params))
-  wishdf <- rep(NA, max_antigens)
-  prec_logy_hyp <- array(NA, dim = c(max_antigens, 2))
-
-  # Fill parameter arrays
-  # the parameters are log(c(y0, y1 - y0, t1, alpha, shape-1))
-  for (k.test in 1:max_antigens) {
-    mu_hyp[k.test, ] <- mu_hyp_param
-    prec_hyp[k.test, , ] <- diag(prec_hyp_param)
-    omega[k.test, , ] <- diag(omega_param)
-    wishdf[k.test] <- wishdf_param
-    prec_logy_hyp[k.test, ] <- prec_logy_hyp_param
-  }
-
-  # Return results as a list
+  # Return results as a list with JAGS-specific naming
   prepped_priors <- list(
-    "n_params" = n_params,
-    "mu.hyp" = mu_hyp,
-    "prec.hyp" = prec_hyp,
-    "omega" = omega,
-    "wishdf" = wishdf,
-    "prec.logy.hyp" = prec_logy_hyp
-  ) |>
-    structure(
-              class = c("curve_params_priors", "list"))
+    "n_params" = prior_arrays$n_params,
+    "mu.hyp" = prior_arrays$mu_hyp,
+    "prec.hyp" = prior_arrays$prec_hyp,
+    "omega" = prior_arrays$omega,
+    "wishdf" = prior_arrays$wishdf,
+    "prec.logy.hyp" = prior_arrays$prec_logy_hyp
+  )
+
   # Creating two objects in a list, one will be used in run_serodynamics and
   # the other will be attached to run_serodynamics output as an attribute.
-  prepped_priors <- prepped_priors |> 
-    structure("used_priors" = list(
-                                   mu_hyp_param = mu_hyp_param,
-                                   prec_hyp_param = prec_hyp_param,
-                                   omega_param = omega_param,
-                                   wishdf_param = wishdf_param,
-                                   prec_logy_hyp_param = prec_logy_hyp_param))
+  used_priors <- list(
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param
+  )
+  prior_class <- c("curve_params_priors", "list")
 
-  return(prepped_priors)
+  prepped_priors |>
+    structure(class = prior_class, used_priors = used_priors)
 }

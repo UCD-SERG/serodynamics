@@ -38,7 +38,14 @@ jobs:
             rjags=url::https://cran.r-project.org/src/contrib/Archive/rjags/rjags_4-17.tar.gz
             runjags=url::https://cran.r-project.org/src/contrib/Archive/runjags/runjags_2.2.2-5.tar.gz
           needs: test, coverage
-      
+
+      # Without CmdStan, the tests that fit a Stan model are skipped
+      - name: Install CmdStan
+        run: |
+          cmdstanr::install_cmdstan(cores = 2)
+          print(cmdstanr::cmdstan_version())
+        shell: Rscript {0}
+
       - name: Verify JAGS installation
         run: |
           print(rjags::jags.version())

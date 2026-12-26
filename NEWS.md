@@ -132,6 +132,14 @@
 * Added a `CLAUDE.md` review-guideline item flagging roxygen doc copy-paste (use `@inheritParams`/`@inheritDotParams`/`@inheritSection` instead) and manual argument relaying (use `...` passthrough instead) (closes #262).
 
 ## New features
+* Added Stan support as an alternative to JAGS for Bayesian modeling:
+  * New `run_mod_stan()` function for fitting models with Stan/cmdstanr.
+  * New `prep_data_stan()` function to prepare data in Stan format.
+  * New `prep_priors_stan()` function to prepare priors for Stan models.
+  * New Stan model files: `inst/extdata/model.stan` and
+    `inst/extdata/model.dobson.stan`.
+  * Stan support is optional (`cmdstanr` in Suggests) and can be used
+    alongside JAGS.
 * To support initial value generation in JAGS 5.0.x, the default prior for
   peak antibody response is slightly less diffuse. The bundled Nepal example
   fit was regenerated with the new prior, so results based on it can change.

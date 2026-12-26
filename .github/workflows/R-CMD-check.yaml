@@ -63,7 +63,7 @@ jobs:
           stopifnot(rjags::jags.version() >= "5.0.0")
           runjags::testjags()
         shell: Rscript {0}
-      
+  
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true

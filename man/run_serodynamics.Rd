@@ -92,15 +92,16 @@ is \code{FALSE} (all \code{prec.logy} rows share \code{Parameter = "prec.logy"};
 antigen-isotypes (biomarkers) will be modeled.}
     \item{\code{mu_hyp_param}}{A \link{numeric} \link{vector} of 5 values representing the prior
 mean for the population level parameters
-parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long
-specified by the user, representing the following parameters:
+parameters (y0, y1, t1, alpha, shape) for each biomarker.
+Will be 5 values long specified by the user,
+representing the following parameters:
 \itemize{
 \item y0 = baseline antibody concentration
 \item y1 = peak antibody concentration
 \item t1 = time to peak
 \item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
-parameter needs to be specified).
+\item shape = shape parameter (If running \code{decay_type == "exponential"}
+no shape parameter needs to be specified).
 When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
 used.
 }}

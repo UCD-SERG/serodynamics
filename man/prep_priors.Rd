@@ -20,15 +20,16 @@ antigen-isotypes (biomarkers) will be modeled.}
 
 \item{mu_hyp_param}{A \link{numeric} \link{vector} of 5 values representing the prior
 mean for the population level parameters
-parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long
-specified by the user, representing the following parameters:
+parameters (y0, y1, t1, alpha, shape) for each biomarker.
+Will be 5 values long specified by the user,
+representing the following parameters:
 \itemize{
 \item y0 = baseline antibody concentration
 \item y1 = peak antibody concentration
 \item t1 = time to peak
 \item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
-parameter needs to be specified).
+\item shape = shape parameter (If running \code{decay_type == "exponential"}
+no shape parameter needs to be specified).
 When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
 used.
 }}
@@ -84,7 +85,7 @@ elements:
 \item "mu.hyp": A \link{matrix} of hyperpriors with dimensions
 \code{max_antigens} x 5 (# of parameters), representing the mean of the
 hyperprior distribution for the five seroresponse parameters: y0, y1, t1,
-alpha, and r) (\code{max_antigens} x 4 when \code{decay_type = "exponential"},
+alpha, and shape) (\code{max_antigens} x 4 when \code{decay_type = "exponential"},
 including y0, y1, t1, and alpha).
 \item "prec.hyp": A three-dimensional \link{numeric} \link{array}
 with dimensions \code{max_antigens} x 5 (# of parameters),

@@ -17,9 +17,13 @@ export(plot_serocurve)
 export(plot_trace)
 export(postprocess_jags_output)
 export(prep_data)
+export(prep_data_stan)
 export(prep_priors)
+export(prep_priors_stan)
 export(run_mod)
+export(run_mod_stan)
 export(run_serodynamics)
+export(sample_predictive_stan)
 export(serodynamics_example)
 export(sim_case_data)
 export(sim_n_obs)
@@ -57,7 +61,9 @@ importFrom(serocalculator,
 )
 importFrom(stats,
   complete.cases,
-  quantile
+  median,
+  quantile,
+  rnorm
 )
 importFrom(tidyr,pivot_wider)
 importFrom(utils,read.csv)
