@@ -1,15 +1,5 @@
 # serodynamics (development version)
 
-## Internal
-
-* The version-increment check no longer requires every pull request to raise
-  the development version above `main`'s; it fails only a pull request that
-  lowers it (#312).
-  Requiring a bump made each open pull request claim the same next version, so
-  the first to merge left every sibling conflicted on `DESCRIPTION` and failing
-  the check, at no benefit: merge order decides the version that reaches
-  `main`.
-
 ## Bug fixes
 
 * serodynamics now requires R 4.3.0 or later.
@@ -43,6 +33,14 @@
 * Added a `lint-changed-lines` workflow that lints the lines a pull request
   adds or changes with the lab's `lms` linters, including the rules against
   nested function calls and unnamed `if()` conditions (#331).
+
+* The version-increment check no longer requires every pull request to raise
+  the development version above `main`'s; it fails only a pull request that
+  lowers it (#312).
+  Requiring a bump made each open pull request claim the same next version, so
+  the first to merge left every sibling conflicted on `DESCRIPTION` and failing
+  the check, at no benefit: merge order decides the version that reaches
+  `main`.
 
 * The `docs-check` workflow now installs the roxygen2 version that
   `DESCRIPTION` records in `Config/roxygen2/version`, instead of the newest
