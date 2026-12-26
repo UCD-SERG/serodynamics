@@ -18,47 +18,57 @@ prep_priors(
 \item{max_antigens}{An \link{integer} specifying how many
 antigen-isotypes (biomarkers) will be modeled.}
 
-\item{mu_hyp_param}{A \link{numeric} \link{vector} of 5 values representing the prior
-mean for the population level parameters
-parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long
-specified by the user, representing the following parameters:
+\item{mu_hyp_param}{A \link{numeric} \link{vector} of 5 values: the prior mean of the
+population mean vector, for each biomarker.
+The model samples the curve parameters on the log scale, so these are
+prior means for, in order:
 \itemize{
-\item y0 = baseline antibody concentration
-\item y1 = peak antibody concentration
-\item t1 = time to peak
-\item alpha = decay rate
-\item r = shape parameter (If running \code{decay_type == "exponential"} no shape
-parameter needs to be specified).
-When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
-used.
+\item \code{log(y0)}, the baseline antibody concentration
+\item \code{log(y1 - y0)}, the rise from baseline to the peak (not the peak
+itself)
+\item \code{log(t1)}, the time to peak
+\item \code{log(alpha)}, the decay rate
+\item \code{log(shape - 1)}, where \code{shape} is the decay exponent \code{r}
+When \code{decay_type = "exponential"} the fifth value is omitted, because
+\code{shape} is fixed at 1, and only 4 values are given.
 }}
 
-\item{prec_hyp_param}{A \link{numeric} \link{vector} of 5 values corresponding to
-hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-representing prior covariance of uncertainty around \code{mu_hyp_param}.
+\item{prec_hyp_param}{A \link{numeric} \link{vector} of 5 values: the diagonal of the
+precision matrix (inverse variance) of that prior, so a value of \code{p} is a
+prior standard deviation of \code{1 / sqrt(p)} log units around the
+corresponding entry of \code{mu_hyp_param}.
+Off-diagonal entries are zero, so the five coordinates are a priori
+independent.
 Will be 5 values long corresponding to the 5 estimated parameters
 (4 values when \code{decay_type = "exponential"}).}
 
-\item{omega_param}{A \link{numeric} \link{vector} of 5 values corresponding to the
-diagonal entries representing the Wishart hyperprior
-distributions of \code{prec_hyp_param}, describing how much we expect parameters
-to vary between individuals.
+\item{omega_param}{A \link{numeric} \link{vector} of 5 values: the diagonal of the
+scale matrix of the Wishart prior on the \strong{between-individual} precision
+matrix, which is the matrix the individual parameter vectors are drawn
+around the population mean with.
+A Wishart with scale matrix \code{R} and \code{k} degrees of freedom has mean
+\code{k * solve(R)}, so these values and \code{wishdf_param} together say how much
+individuals are expected to differ: the prior mean precision of a
+coordinate is \code{wishdf_param / omega_param}.
 Will be 5 values long corresponding to the 5 estimated parameters
 (4 values when \code{decay_type = "exponential"}).}
 
 \item{wishdf_param}{An \link{integer} \link{vector} of 1 value specifying the degrees
-of freedom for the Wishart hyperprior distribution of \code{prec_hyp_param}.
-Must be 1 value long.
+of freedom of that Wishart prior.
+Must be 1 value long, and cannot be less than the number of estimated
+parameters.
 \itemize{
 \item The value of \code{wishdf_param} controls how informative the Wishart prior
 is. Higher values lead to tighter priors on individual variation.
-Lower values (e.g., 5–10) make the prior more weakly informative,
+Lower values (e.g., 5-10) make the prior more weakly informative,
 which can help improve convergence if the model is over-regularized.
 }}
 
-\item{prec_logy_hyp_param}{A \link{numeric} \link{vector} of 2 values corresponding to
-hyperprior diagonal entries on the log-scale for the precision matrix
-(i.e. inverse variance) representing prior beliefs of individual variation.
+\item{prec_logy_hyp_param}{A \link{numeric} \link{vector} of 2 values: the shape and
+the rate of the gamma prior on the precision of the observations around
+each fitted curve, on the log scale.
+Its mean is \code{shape / rate}, so \code{c(4, 1)} is a prior mean precision of 4,
+which is a measurement standard deviation of about 0.5 log units.
 Must be 2 values long.}
 
 \item{decay_type}{A \link{character} string specifying the decay function used
@@ -81,31 +91,42 @@ elements:
 \itemize{
 \item "n_params": Corresponds to the 5 parameters being estimated. When
 \code{decay_type = "exponential"}, 4 parameters are being estimated.
-\item "mu.hyp": A \link{matrix} of hyperpriors with dimensions
-\code{max_antigens} x 5 (# of parameters), representing the mean of the
-hyperprior distribution for the five seroresponse parameters: y0, y1, t1,
-alpha, and r) (\code{max_antigens} x 4 when \code{decay_type = "exponential"},
-including y0, y1, t1, and alpha).
-\item "prec.hyp": A three-dimensional \link{numeric} \link{array}
-with dimensions \code{max_antigens} x 5 (# of parameters),
-containing the precision matrices of the hyperprior distributions of
-\code{mu.hyp}, for each biomarker (\code{max_antigens} x 4 when
-\code{decay_type = "exponential"}).
-\item "omega" : A three-dimensional \link{numeric} \link{array} with 5 \link{matrix},each
-with dimensions \code{max_antigens} x 5 (# of parameters), representing the
-precision matrix of Wishart hyper-priors for \code{prec.hyp} (\code{max_antigens} x 4
-when \code{decay_type = "exponential"}).
-\item "wishdf": A \link{vector} of 2 values specifying the degrees of freedom
-for the Wishart distribution used in the subject-level precision prior.
-\item "prec.logy.hyp": A \link{matrix} of hyper-parameters for the precision
-(inverse variance) of individual variation measuring
-\code{max_antigens} x 2, on the log-scale.
+\item "mu.hyp": A \link{matrix} with dimensions \code{max_antigens} x \code{n_params}, holding
+\code{mu_hyp_param} once per biomarker: the prior mean of the population mean
+vector, on the log scale described under \code{mu_hyp_param}.
+\item "prec.hyp": A three-dimensional \link{numeric} \link{array} with dimensions
+\code{max_antigens} x \code{n_params} x \code{n_params}, holding \code{diag(prec_hyp_param)}
+once per biomarker: the prior precision of that population mean vector.
+\item "omega" : A three-dimensional \link{numeric} \link{array} with dimensions
+\code{max_antigens} x \code{n_params} x \code{n_params}, holding \code{diag(omega_param)} once
+per biomarker: the scale matrix of the Wishart prior on the
+between-individual precision matrix.
+\item "wishdf": A \link{vector} of \code{max_antigens} values, each \code{wishdf_param},
+specifying the degrees of freedom of that Wishart prior.
+\item "prec.logy.hyp": A \link{matrix} with dimensions \code{max_antigens} x 2, holding
+the shape and rate of the gamma prior on the measurement precision, once
+per biomarker.
 \item \code{used_priors} = inputs to \code{prep_priors()} attached as attributes.
 }
 }
 \description{
 Takes multiple \link{vector} inputs to allow for modifiable priors.
 Priors must be specified as an option in \code{run_serodynamics()}.
+
+The arguments correspond one to one with the hyperprior statements in the
+model file:
+\itemize{
+\item \code{mu_hyp_param} and \code{prec_hyp_param} are the mean and precision of
+\code{mu.par[iso, ] ~ dmnorm(mu.hyp[iso, ], prec.hyp[iso, , ])}, the
+population mean vector.
+\item \code{omega_param} and \code{wishdf_param} are the scale matrix and degrees of
+freedom of
+\code{prec.par[iso, , ] ~ dwish(omega[iso, , ], wishdf[iso])}, the precision
+with which individual parameter vectors vary around that mean.
+\item \code{prec_logy_hyp_param} is the shape and rate of
+\code{prec.logy[iso] ~ dgamma(prec.logy.hyp[iso, 1], prec.logy.hyp[iso, 2])},
+the precision of the observations around each fitted curve.
+}
 }
 \examples{
 

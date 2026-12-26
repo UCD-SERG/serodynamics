@@ -1,43 +1,67 @@
 #' @title Prepare priors
 #' @description
-#' Takes multiple [vector] inputs to allow for modifiable priors. 
+#' Takes multiple [vector] inputs to allow for modifiable priors.
 #' Priors must be specified as an option in `run_serodynamics()`.
-#' 
+#'
+#' The arguments correspond one to one with the hyperprior statements in the
+#' model file:
+#'
+#' - `mu_hyp_param` and `prec_hyp_param` are the mean and precision of
+#'   `mu.par[iso, ] ~ dmnorm(mu.hyp[iso, ], prec.hyp[iso, , ])`, the
+#'   population mean vector.
+#' - `omega_param` and `wishdf_param` are the scale matrix and degrees of
+#'   freedom of
+#'   `prec.par[iso, , ] ~ dwish(omega[iso, , ], wishdf[iso])`, the precision
+#'   with which individual parameter vectors vary around that mean.
+#' - `prec_logy_hyp_param` is the shape and rate of
+#'   `prec.logy[iso] ~ dgamma(prec.logy.hyp[iso, 1], prec.logy.hyp[iso, 2])`,
+#'   the precision of the observations around each fitted curve.
+#'
 #' @param max_antigens An [integer] specifying how many
 #' antigen-isotypes (biomarkers) will be modeled.
-#' @param mu_hyp_param A [numeric] [vector] of 5 values representing the prior
-#' mean for the population level parameters
-#' parameters (y0, y1, t1, alpha, r) for each biomarker. Will be 5 values long 
-#' specified by the user, representing the following parameters:
-#'    - y0 = baseline antibody concentration
-#'    - y1 = peak antibody concentration
-#'    - t1 = time to peak
-#'    - alpha = decay rate 
-#'    - r = shape parameter (If running `decay_type == "exponential"` no shape
-#'    parameter needs to be specified).
-#' When `decay_type = "exponential"` only 4 parameters (y0, y1, t1, alpha) are 
-#' used.
-#' @param prec_hyp_param A [numeric] [vector] of 5 values corresponding to
-#' hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-#' representing prior covariance of uncertainty around `mu_hyp_param`.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
+#' @param mu_hyp_param A [numeric] [vector] of 5 values: the prior mean of the
+#' population mean vector, for each biomarker.
+#' The model samples the curve parameters on the log scale, so these are
+#' prior means for, in order:
+#'    - `log(y0)`, the baseline antibody concentration
+#'    - `log(y1 - y0)`, the rise from baseline to the peak (not the peak
+#'    itself)
+#'    - `log(t1)`, the time to peak
+#'    - `log(alpha)`, the decay rate
+#'    - `log(shape - 1)`, where `shape` is the decay exponent `r`
+#' When `decay_type = "exponential"` the fifth value is omitted, because
+#' `shape` is fixed at 1, and only 4 values are given.
+#' @param prec_hyp_param A [numeric] [vector] of 5 values: the diagonal of the
+#' precision matrix (inverse variance) of that prior, so a value of `p` is a
+#' prior standard deviation of `1 / sqrt(p)` log units around the
+#' corresponding entry of `mu_hyp_param`.
+#' Off-diagonal entries are zero, so the five coordinates are a priori
+#' independent.
+#' Will be 5 values long corresponding to the 5 estimated parameters
 #' (4 values when `decay_type = "exponential"`).
-#' @param omega_param A [numeric] [vector] of 5 values corresponding to the
-#' diagonal entries representing the Wishart hyperprior
-#' distributions of `prec_hyp_param`, describing how much we expect parameters
-#' to vary between individuals.
-#' Will be 5 values long corresponding to the 5 estimated parameters 
+#' @param omega_param A [numeric] [vector] of 5 values: the diagonal of the
+#' scale matrix of the Wishart prior on the **between-individual** precision
+#' matrix, which is the matrix the individual parameter vectors are drawn
+#' around the population mean with.
+#' A Wishart with scale matrix `R` and `k` degrees of freedom has mean
+#' `k * solve(R)`, so these values and `wishdf_param` together say how much
+#' individuals are expected to differ: the prior mean precision of a
+#' coordinate is `wishdf_param / omega_param`.
+#' Will be 5 values long corresponding to the 5 estimated parameters
 #' (4 values when `decay_type = "exponential"`).
 #' @param wishdf_param An [integer] [vector] of 1 value specifying the degrees
-#' of freedom for the Wishart hyperprior distribution of `prec_hyp_param`.
-#' Must be 1 value long.
+#' of freedom of that Wishart prior.
+#' Must be 1 value long, and cannot be less than the number of estimated
+#' parameters.
 #'    - The value of `wishdf_param` controls how informative the Wishart prior
 #'      is. Higher values lead to tighter priors on individual variation.
-#'      Lower values (e.g., 5–10) make the prior more weakly informative,
+#'      Lower values (e.g., 5-10) make the prior more weakly informative,
 #'      which can help improve convergence if the model is over-regularized.
-#' @param prec_logy_hyp_param A [numeric] [vector] of 2 values corresponding to
-#' hyperprior diagonal entries on the log-scale for the precision matrix
-#' (i.e. inverse variance) representing prior beliefs of individual variation.
+#' @param prec_logy_hyp_param A [numeric] [vector] of 2 values: the shape and
+#' the rate of the gamma prior on the precision of the observations around
+#' each fitted curve, on the log scale.
+#' Its mean is `shape / rate`, so `c(4, 1)` is a prior mean precision of 4,
+#' which is a measurement standard deviation of about 0.5 log units.
 #' Must be 2 values long.
 #' @inheritParams run_serodynamics decay_type
 #'
@@ -47,25 +71,21 @@
 #' elements:
 #' - "n_params": Corresponds to the 5 parameters being estimated. When 
 #' `decay_type = "exponential"`, 4 parameters are being estimated.
-#' - "mu.hyp": A [matrix] of hyperpriors with dimensions
-#' `max_antigens` x 5 (# of parameters), representing the mean of the
-#' hyperprior distribution for the five seroresponse parameters: y0, y1, t1, 
-#' alpha, and r) (`max_antigens` x 4 when `decay_type = "exponential"`, 
-#' including y0, y1, t1, and alpha).
-#' - "prec.hyp": A three-dimensional [numeric] [array] 
-#' with dimensions `max_antigens` x 5 (# of parameters), 
-#' containing the precision matrices of the hyperprior distributions of
-#' `mu.hyp`, for each biomarker (`max_antigens` x 4 when 
-#' `decay_type = "exponential"`).
-#' - "omega" : A three-dimensional [numeric] [array] with 5 [matrix],each
-#' with dimensions `max_antigens` x 5 (# of parameters), representing the
-#' precision matrix of Wishart hyper-priors for `prec.hyp` (`max_antigens` x 4 
-#' when `decay_type = "exponential"`).
-#' - "wishdf": A [vector] of 2 values specifying the degrees of freedom
-#' for the Wishart distribution used in the subject-level precision prior.
-#' - "prec.logy.hyp": A [matrix] of hyper-parameters for the precision
-#' (inverse variance) of individual variation measuring
-#' `max_antigens` x 2, on the log-scale.
+#' - "mu.hyp": A [matrix] with dimensions `max_antigens` x `n_params`, holding
+#' `mu_hyp_param` once per biomarker: the prior mean of the population mean
+#' vector, on the log scale described under `mu_hyp_param`.
+#' - "prec.hyp": A three-dimensional [numeric] [array] with dimensions
+#' `max_antigens` x `n_params` x `n_params`, holding `diag(prec_hyp_param)`
+#' once per biomarker: the prior precision of that population mean vector.
+#' - "omega" : A three-dimensional [numeric] [array] with dimensions
+#' `max_antigens` x `n_params` x `n_params`, holding `diag(omega_param)` once
+#' per biomarker: the scale matrix of the Wishart prior on the
+#' between-individual precision matrix.
+#' - "wishdf": A [vector] of `max_antigens` values, each `wishdf_param`,
+#' specifying the degrees of freedom of that Wishart prior.
+#' - "prec.logy.hyp": A [matrix] with dimensions `max_antigens` x 2, holding
+#' the shape and rate of the gamma prior on the measurement precision, once
+#' per biomarker.
 #' - `used_priors` = inputs to `prep_priors()` attached as attributes.
 #' @export
 #' @example inst/examples/examples-prep_priors.R
@@ -140,18 +160,18 @@ prep_priors <- function(max_antigens,
     "omega" = omega,
     "wishdf" = wishdf,
     "prec.logy.hyp" = prec_logy_hyp
-  ) |>
-    structure(
-              class = c("curve_params_priors", "list"))
+  )
+  class(prepped_priors) <- c("curve_params_priors", "list")
   # Creating two objects in a list, one will be used in run_serodynamics and
   # the other will be attached to run_serodynamics output as an attribute.
-  prepped_priors <- prepped_priors |> 
-    structure("used_priors" = list(
-                                   mu_hyp_param = mu_hyp_param,
-                                   prec_hyp_param = prec_hyp_param,
-                                   omega_param = omega_param,
-                                   wishdf_param = wishdf_param,
-                                   prec_logy_hyp_param = prec_logy_hyp_param))
+  used_priors <- list(
+    mu_hyp_param = mu_hyp_param,
+    prec_hyp_param = prec_hyp_param,
+    omega_param = omega_param,
+    wishdf_param = wishdf_param,
+    prec_logy_hyp_param = prec_logy_hyp_param
+  )
+  attr(prepped_priors, "used_priors") <- used_priors
 
   return(prepped_priors)
 }
