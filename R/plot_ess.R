@@ -27,7 +27,8 @@
 #' - `alpha` = posterior estimate of decay rate
 #' @param strat Specify [character] string to produce plots of specific
 #' stratification entered in quotes.
-#' @return A [list] of [ggplot2::ggplot] objects showing the 
+#' @inheritParams plot_trace
+#' @return A [list] of [ggplot2::ggplot] objects showing the
 #' proportion of effective samples taken/total samples taken for all parameter
 #' iso combinations. The estimate with the highest proportion of effective
 #' samples taken will be listed first.
@@ -38,16 +39,21 @@
 plot_ess <- function(data,
                      iso = unique(data$Iso_type),
                      param = unique(data$Parameter),
-                     strat = unique(data$Stratification)) {
-  
+                     strat = unique(data$Stratification),
+                     param_source = "predictive") {
+
   attributes_jags <- data[["attributes"]]
+
+  param_source <- match_param_source(param_source)
+  param <- diagnostic_param_labels(param, param_source)
+  draws <- prep_diagnostic_draws(data, param_source)
+  param_limits <- diagnostic_param_limits(param)
 
   eff_strat_list <- list()
   for (i in strat) {
 
-    visualize_jags_sub <- data |>
-      dplyr::filter(.data$Stratification == i) |>
-      dplyr::filter(.data$Subject == "newperson")
+    visualize_jags_sub <- draws |>
+      dplyr::filter(.data$Stratification == i)
 
     # Creating open list to store ggplots
     eff_out <- list()
@@ -71,8 +77,7 @@ plot_ess <- function(data,
         ggplot2::labs(title = "Effective sample size",
                       subtitle = plot_title_fun(i, j),
                       x = "Proportion of effective samples") +
-        ggplot2::scale_y_discrete(limits = c("alpha", "shape", "t1", "y1", 
-                                             "y0"))
+        ggplot2::scale_y_discrete(limits = param_limits)
       eff_out[[j]] <- eff
     }
     eff_strat_list[[i]] <- eff_out

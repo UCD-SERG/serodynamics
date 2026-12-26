@@ -26,6 +26,7 @@
 #' - `y1` = posterior estimate of peak antibody concentration
 #' @param strat Specify [character] string to produce plots of specific
 #' stratification entered in quotes.
+#' @inheritParams plot_trace
 #' @return A [base::list()] of [ggplot2::ggplot()] objects producing density
 #' plots for all the specified input.
 #' @export
@@ -34,16 +35,24 @@
 plot_density <- function(data,
                          iso = unique(data$Iso_type),
                          param = unique(data$Parameter),
-                         strat = unique(data$Stratification)) {
-  
+                         strat = unique(data$Stratification),
+                         param_source = "predictive") {
+
   attributes_jags <- data[["attributes"]]
+
+  param_source <- match_param_source(param_source)
+  param <- diagnostic_param_labels(param, param_source)
+  draws <- prep_diagnostic_draws(data, param_source)
+  # The predictive draws are on the response scale, which these plots show on
+  # the log scale; the population draws are already logged.
+  predictive <- param_source == "predictive"
+  value_label <- if (predictive) "log(value)" else "value"
 
   dens_strat_list <- list()
   for (i in strat) {
 
-    visualize_jags_sub <- data |>
-      dplyr::filter(.data$Stratification == i) |>
-      dplyr::filter(.data$Subject == "newperson")
+    visualize_jags_sub <- draws |>
+      dplyr::filter(.data$Stratification == i)
 
     # Creating open list to store ggplots
     density_out <- list()
@@ -62,14 +71,14 @@ plot_density <- function(data,
         dplyr::mutate(Parameter = paste0("iso = ", j, ", parameter = ",
                                          .data$Parameter, ", strat = ",
                                          i),
-                      value = log(.data$value))
+                      value = log_if_predictive(.data$value, predictive))
       # Assigning attributes, which are needed to run ggs_density
       attributes(visualize_jags_plot) <- c(attributes(visualize_jags_plot),
                                            attributes_jags)
       # Creating density plot
       densplot <- ggmcmc::ggs_density(visualize_jags_plot) +
         ggplot2::theme_bw() +
-        ggplot2::labs(x = "log(value)")
+        ggplot2::labs(x = value_label)
       density_out[[j]] <- densplot
     }
     dens_strat_list[[i]] <- density_out

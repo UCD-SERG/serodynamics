@@ -29,6 +29,7 @@
 #' - `alpha` = posterior estimate of decay rate
 #' @param strat Specify [character] string to produce plots of specific
 #' stratification entered in quotes.
+#' @inheritParams plot_trace
 #' @return A [list] of [ggplot2::ggplot] objects producing dotplots with rhat
 #' values for all the specified input.
 #' @export
@@ -37,16 +38,24 @@
 plot_rhat <- function(data,
                       iso = unique(data$Iso_type),
                       param = unique(data$Parameter),
-                      strat = unique(data$Stratification)) {
-  
+                      strat = unique(data$Stratification),
+                      param_source = "predictive") {
+
   attributes_jags <- data[["attributes"]]
-  
+
+  param_source <- match_param_source(param_source)
+  param <- diagnostic_param_labels(param, param_source)
+  draws <- prep_diagnostic_draws(data, param_source)
+  # The predictive draws are on the response scale, which this plot diagnoses
+  # on the log scale; the population draws are already logged.
+  predictive <- param_source == "predictive"
+  param_limits <- diagnostic_param_limits(param)
+
   rhat_strat_list <- list()
   for (i in strat) {
-    
-    visualize_jags_sub <- data |>
-      dplyr::filter(.data$Stratification == i) |>
-      dplyr::filter(.data$Subject == "newperson")
+
+    visualize_jags_sub <- draws |>
+      dplyr::filter(.data$Stratification == i)
 
     # Creating open list to store ggplots
     rhat_out <- list()
@@ -62,7 +71,7 @@ plot_rhat <- function(data,
       
       visualize_jags_plot <- visualize_jags_plot |>
         # Changing parameter name to reflect the input
-        dplyr::mutate(value = log(.data$value))
+        dplyr::mutate(value = log_if_predictive(.data$value, predictive))
       # Assigning attributes, which are needed to run ggs_rhat
       attributes(visualize_jags_plot) <- c(attributes(visualize_jags_plot),
                                            attributes_jags)
@@ -72,8 +81,7 @@ plot_rhat <- function(data,
         ggplot2::labs(title = "Rhat value",
                       subtitle = plot_title_fun(i, j),
                       x = "Rhat value") +
-        ggplot2::scale_y_discrete(limits = c("alpha", "shape", "t1", "y1", 
-                                             "y0"))
+        ggplot2::scale_y_discrete(limits = param_limits)
       rhat_out[[j]] <- rhatplot
     }
     rhat_strat_list[[i]] <- rhat_out
