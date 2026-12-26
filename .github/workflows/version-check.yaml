@@ -1,4 +1,18 @@
 # adapted from https://github.com/RMI-PACTA/actions/blob/main/.github/workflows/R-semver-check.yml
+#
+# This check used to require every pull request's `Version:` to be strictly
+# greater than `main`'s. Because each open pull request is measured against the
+# same `main`, they all claimed the same next version, so the first to merge
+# left every sibling both conflicted on `DESCRIPTION` and failing this check,
+# at a cost quadratic in the number of open pull requests and carrying no
+# information: the version that reaches `main` is decided by merge order.
+# See https://github.com/UCD-SERG/serodynamics/issues/312.
+#
+# It now fails only a pull request that *lowers* the version, which is always a
+# mistake. Bumping the dev version is still welcome, and
+# https://github.com/UCD-SERG/serodynamics/issues/341 tracks the fuller
+# change: changelog fragments, so that neither the version nor `NEWS.md` is a
+# shared line that every branch has to touch.
 
 on:
   pull_request:
@@ -51,8 +65,9 @@ jobs:
             message('PR branch version: ', working_version); \
             compare_version <- desc::desc_get_version('compare/DESCRIPTION'); \
             message('main branch version: ', compare_version); \
-            if (working_version <= compare_version) { \
-              message('Call usethis::use_version() in the R Console to increment the "dev" version number.'); \
-              stopifnot(working_version > compare_version); \
+            if (working_version < compare_version) { \
+              message('This pull request lowers the package version.'); \
+              message('Merge the base branch, or call usethis::use_version() in the R Console.'); \
+              stopifnot(working_version >= compare_version); \
             } else message('All set!'); \
           "
