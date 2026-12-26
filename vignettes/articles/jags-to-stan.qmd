@@ -24,7 +24,7 @@ knitr::opts_chunk$set(
 
 `serodynamics` fits a within-host model of antibody kinetics to longitudinal
 data from confirmed cases [@Teunis_2016]. The default engine is **JAGS**, which
-samples the posterior with Gibbs sampling (`run_mod()`). This article introduces
+samples the posterior with Gibbs sampling (`run_serodynamics()`). This article introduces
 a second engine, **Stan**, which samples the same posterior with Hamiltonian
 Monte Carlo (HMC) through `run_mod_stan()`, and shows that the two engines agree.
 
@@ -80,7 +80,8 @@ practical point is that the two models are the same model, fit two ways.
 Both functions take the same data and have the same shape. Here we simulate a
 small longitudinal dataset and fit it with each engine. (The fitting chunks are
 not run when this page is built, because they need JAGS and CmdStan installed and
-take a few minutes; set `eval = TRUE` to run them yourself.)
+take a few minutes; set `eval = TRUE` to run them yourself.) `run_serodynamics()`
+has no default priors, so the call below sets them explicitly.
 
 ```{r}
 #| eval: false
@@ -93,13 +94,18 @@ dat <- serocalculator::typhoid_curves_nostrat_100 |>
   dplyr::filter(antigen_iso %in% c("HlyE_IgG", "HlyE_IgA"))
 
 # JAGS (Gibbs)
-fit_jags <- run_mod(
+fit_jags <- run_serodynamics(
   data   = dat,
   nchain = 4,
   nadapt = 1000,
   nburn  = 1000,
   nmc    = 2000,
-  niter  = 2000
+  niter  = 2000,
+  mu_hyp_param        = c(1.0, 7.0, 1.0, -4.0, -1.0),
+  prec_hyp_param      = c(1.0, 0.0001, 1.0, 0.001, 1.0),
+  omega_param         = c(1.0, 50.0, 1.0, 10.0, 1.0),
+  wishdf_param        = 20,
+  prec_logy_hyp_param = c(4.0, 1.0)
 )
 
 # Stan (HMC), same data and priors
@@ -170,8 +176,8 @@ informative data or a more constrained model rather than more sampler tuning.
 
 ## Summary
 
-- `serodynamics` can fit the within-host model with JAGS (`run_mod()`) or Stan
-  (`run_mod_stan()`), using the same data and the same priors.
+- `serodynamics` can fit the within-host model with JAGS (`run_serodynamics()`) or
+  Stan (`run_mod_stan()`), using the same data and the same priors.
 - The Stan model is an exact translation of the JAGS model, except for the
   between-subject covariance, which is reparameterized (LKJ + lognormal) so that
   HMC can sample it well, while keeping the same prior beliefs.

@@ -19,7 +19,7 @@ antigen-isotypes (biomarkers) will be modeled.}
 
 \item{mu_hyp_param}{A \link{numeric} \link{vector} of 5 values representing the prior
 mean for the population level parameters
-parameters (y0, y1, t1, alpha, shape) for each biomarker.
+(y0, y1, t1, alpha, shape) for each biomarker.
 If specified, must be 5 values long, representing the following parameters:
 \itemize{
 \item y0 = baseline antibody concentration (default = 1.0)

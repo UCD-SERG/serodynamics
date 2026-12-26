@@ -53,19 +53,9 @@ or numeric range). Default \code{NULL} uses CmdStanR's random initialization.}
 \item{...}{
   Arguments passed on to \code{\link{prep_priors_stan}}
   \describe{
-    \item{\code{prec_hyp_param}}{A \link{numeric} \link{vector} of 5 values corresponding to
-hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
-representing prior covariance of uncertainty around \code{mu_hyp_param}.
-If specified, must be 5 values long.
-Stan defaults differ from JAGS (more weakly informative for HMC stability):
-\itemize{
-\item defaults: y0 = 1.0, y1 = 1/9 (~0.11), t1 = 1.0, alpha = 1/9, shape = 1.0
-}}
-    \item{\code{max_antigens}}{An \link{integer} specifying how many
-antigen-isotypes (biomarkers) will be modeled.}
     \item{\code{mu_hyp_param}}{A \link{numeric} \link{vector} of 5 values representing the prior
 mean for the population level parameters
-parameters (y0, y1, t1, alpha, shape) for each biomarker.
+(y0, y1, t1, alpha, shape) for each biomarker.
 If specified, must be 5 values long, representing the following parameters:
 \itemize{
 \item y0 = baseline antibody concentration (default = 1.0)
@@ -73,6 +63,14 @@ If specified, must be 5 values long, representing the following parameters:
 \item t1 = time to peak (default = 1.0)
 \item alpha = decay rate (default = -4.0)
 \item shape = shape parameter (default = -1.0)
+}}
+    \item{\code{prec_hyp_param}}{A \link{numeric} \link{vector} of 5 values corresponding to
+hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
+representing prior covariance of uncertainty around \code{mu_hyp_param}.
+If specified, must be 5 values long.
+Stan defaults differ from JAGS (more weakly informative for HMC stability):
+\itemize{
+\item defaults: y0 = 1.0, y1 = 1/9 (~0.11), t1 = 1.0, alpha = 1/9, shape = 1.0
 }}
     \item{\code{omega_param}}{A \link{numeric} \link{vector} of 5 values corresponding to the
 diagonal entries representing the Wishart hyperprior
@@ -99,13 +97,15 @@ If specified, must be 2 values long:
 \itemize{
 \item defaults = 4.0, 1.0
 }}
+    \item{\code{max_antigens}}{An \link{integer} specifying how many
+antigen-isotypes (biomarkers) will be modeled.}
   }}
 }
 \value{
 An \code{sr_model} class object: a subclass of \link[dplyr:tbl_df]{dplyr::tbl_df} that
 contains MCMC samples from the joint posterior distribution of the model
 parameters, conditional on the provided input \code{data},
-including the same structure as \code{run_mod()}. When \code{with_post = TRUE},
+including the same structure as \code{run_serodynamics()}. When \code{with_post = TRUE},
 the raw CmdStanR fit object(s) are stored as an attribute named \code{stan.fit}.
 Note: The \code{nBurnin} attribute on the returned object reflects \code{nadapt}
 (Stan warmup iterations), not a post-warmup burnin (Stan has none).

@@ -35,7 +35,7 @@
 #' @returns An `sr_model` class object: a subclass of [dplyr::tbl_df] that
 #' contains MCMC samples from the joint posterior distribution of the model
 #' parameters, conditional on the provided input `data`,
-#' including the same structure as `run_mod()`. When `with_post = TRUE`,
+#' including the same structure as `run_serodynamics()`. When `with_post = TRUE`,
 #' the raw CmdStanR fit object(s) are stored as an attribute named `stan.fit`.
 #' Note: The `nBurnin` attribute on the returned object reflects `nadapt`
 #' (Stan warmup iterations), not a post-warmup burnin (Stan has none).
@@ -240,7 +240,8 @@ run_mod_stan <- function(data,
     
     fit_res_stratum <- calc_fit_mod(
       modeled_dat = stan_final_for_fit,
-      original_data = dl_sub
+      original_data = dl_sub,
+      strat = strat
     )
     
     # Combine fitted/residuals across strata

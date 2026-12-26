@@ -6,7 +6,8 @@
 \usage{
 run_serodynamics(
   data,
-  file_mod = serodynamics_example("model.jags"),
+  file_mod = NULL,
+  decay_type = "power",
   nchain = 4,
   nadapt = 0,
   nburn = 0,
@@ -20,9 +21,36 @@ run_serodynamics(
 )
 }
 \arguments{
-\item{data}{A \code{\link[base:data.frame]{base::data.frame()}} with the following columns.}
+\item{data}{A \link{data.frame} of longitudinal antibody measurements,
+with one row per biomarker measurement,
+as made by \code{\link[=as_case_data]{as_case_data()}}.
+It must contain:
+\itemize{
+\item a participant ID column;
+\item an \code{antigen_iso} column naming the antigen-isotype of each measurement;
+\item a \code{visit_num} column numbering each participant's visits
+(\code{\link[=as_case_data]{as_case_data()}} adds it);
+\item a column with the time since seroconversion (in days);
+\item a column with the measured antibody value.
+}
 
-\item{file_mod}{The name of the file that contains model structure.}
+If \code{strat} is used, \code{data} must also contain the column that \code{strat} names.}
+
+\item{file_mod}{The model file path. If \code{NULL}, a built-in model file is
+selected based on \code{decay_type}. If supplied, its parameterization must be
+compatible with \code{decay_type}.}
+
+\item{decay_type}{A \link{character} string specifying the decay function used
+in the model. Options are \code{"power"} and \code{"exponential"}. Default is
+\code{"power"}. The \code{"power"} option uses
+\code{y(t) = (y1^(1-shape) - (1-shape)*alpha*(t-t1))^(1/(1-shape))}. The
+\code{"exponential"} option uses \code{y(t) = y1 * exp(-alpha*(t-t1))}.
+The exponential model does not estimate \code{shape}; its processed output
+includes \code{shape = 1} as a fixed value to preserve the common output
+structure.
+Note: \code{prep_priors()} validates 5-element prior vector for power
+decay and 4-element prior vectors for exponential decay (the fifth
+(\code{shape}) prior is excluded in exponential decay).}
 
 \item{nchain}{An \link{integer} between 1 and 4 that specifies
 the number of MCMC chains to be run per jags model.}
@@ -65,34 +93,33 @@ antigen-isotypes (biomarkers) will be modeled.}
     \item{\code{mu_hyp_param}}{A \link{numeric} \link{vector} of 5 values representing the prior
 mean for the population level parameters
 parameters (y0, y1, t1, alpha, shape) for each biomarker.
-If specified, must be 5 values long, representing the following parameters:
+Will be 5 values long specified by the user,
+representing the following parameters:
 \itemize{
-\item y0 = baseline antibody concentration (default = 1.0)
-\item y1 = peak antibody concentration (default = 7.0)
-\item t1 = time to peak (default = 1.0)
-\item alpha = decay rate (default = -4.0)
-\item shape = shape parameter (default = -1.0)
+\item y0 = baseline antibody concentration
+\item y1 = peak antibody concentration
+\item t1 = time to peak
+\item alpha = decay rate
+\item shape = shape parameter (If running \code{decay_type == "exponential"}
+no shape parameter needs to be specified).
+When \code{decay_type = "exponential"} only 4 parameters (y0, y1, t1, alpha) are
+used.
 }}
     \item{\code{prec_hyp_param}}{A \link{numeric} \link{vector} of 5 values corresponding to
 hyperprior diagonal entries for the precision matrix (i.e. inverse variance)
 representing prior covariance of uncertainty around \code{mu_hyp_param}.
-If specified, must be 5 values long:
-\itemize{
-\item defaults: y0 = 1.0, y1 = 0.00001, t1 = 1.0, alpha = 0.001, shape = 1.0
-}}
+Will be 5 values long corresponding to the 5 estimated parameters
+(4 values when \code{decay_type = "exponential"}).}
     \item{\code{omega_param}}{A \link{numeric} \link{vector} of 5 values corresponding to the
 diagonal entries representing the Wishart hyperprior
 distributions of \code{prec_hyp_param}, describing how much we expect parameters
 to vary between individuals.
-If specified, must be 5 values long:
-\itemize{
-\item defaults: y0 = 1.0, y1 = 50.0, t1 = 1.0, alpha = 10.0, shape = 1.0
-}}
+Will be 5 values long corresponding to the 5 estimated parameters
+(4 values when \code{decay_type = "exponential"}).}
     \item{\code{wishdf_param}}{An \link{integer} \link{vector} of 1 value specifying the degrees
 of freedom for the Wishart hyperprior distribution of \code{prec_hyp_param}.
-If specified, must be 1 value long.
+Must be 1 value long.
 \itemize{
-\item default = 20.0
 \item The value of \code{wishdf_param} controls how informative the Wishart prior
 is. Higher values lead to tighter priors on individual variation.
 Lower values (e.g., 5–10) make the prior more weakly informative,
@@ -101,10 +128,7 @@ which can help improve convergence if the model is over-regularized.
     \item{\code{prec_logy_hyp_param}}{A \link{numeric} \link{vector} of 2 values corresponding to
 hyperprior diagonal entries on the log-scale for the precision matrix
 (i.e. inverse variance) representing prior beliefs of individual variation.
-If specified, must be 2 values long:
-\itemize{
-\item defaults = 4.0, 1.0
-}}
+Must be 2 values long.}
   }}
 }
 \value{
@@ -120,8 +144,9 @@ including the following:
 \item \code{y0} = Posterior estimate of baseline antibody concentration
 \item \code{y1} = Posterior estimate of peak antibody concentration
 \item \code{t1} = Posterior estimate of time to peak
-\item \code{shape} = Posterior estimate of shape parameter
 \item \code{alpha} = Posterior estimate of decay rate
+\item \code{shape} = shape parameter, estimated for power decay and fixed at 1
+for exponential decay
 }
 \item \code{Iso_type} = Antibody/antigen type combination being evaluated
 \item \code{Stratification} = The variable used to stratify jags model
@@ -145,7 +170,11 @@ Columns include
 is represented:
 \itemize{
 \item \code{mu.par} = The population means of the host-specific model
-parameters (on logarithmic scales). Note: y1 and shape are transformed.
+parameters (on logarithmic scales): \code{log(y0)}, \code{log(y1 - y0)},
+\code{log(t1)}, \code{log(alpha)}, and \code{log(shape - 1)}.
+\code{y1} and \code{shape} are transformed this way, so these means are not
+on the same scale as the \code{y1} and \code{shape} values above;
+shape is not included for exponential decay.
 \item \code{prec.par} = The population precision matrix of the
 hyperparameters (with diagonal elements equal to inverse variances).
 The two parameters listed (separated by commas) represent the pairwise
@@ -162,8 +191,14 @@ variances), one per antigen/isotype combination.
 \item \code{wishdf}
 \item \code{prec_logy_hyp_param}
 }
-\item \code{fitted_residuals}: A \link{data.frame} containing fitted and residual values
-for all observations.
+\item \code{original_data}: The original input \code{data}, stored so that fitted and
+residual values can be computed on demand (e.g. by \code{\link[=plot_residuals]{plot_residuals()}})
+via \code{\link[=calc_fit_mod]{calc_fit_mod()}}. The attachment of \code{fitted_residuals} as an attribute
+was removed in version 0.1.0.9017.
+\item \code{strat}: The stratification variable name (or \link{NA} when no
+stratification was used), stored alongside \code{original_data} for the same
+purpose.
+\item \code{decay_type}: The decay function used (\code{"power"} or \code{"exponential"}).
 \item An optional \code{"jags.post"} attribute, included when argument
 \code{with_post} = TRUE.
 }
@@ -174,12 +209,18 @@ for all observations.
 \code{\link[runjags:run.jags]{runjags::run.jags()}} as an MCMC
 Bayesian model to estimate antibody dynamic curve parameters.
 The \code{\link[rjags:jags.model]{rjags::jags.model()}} models seroresponse dynamics to an
-infection. The antibody dynamic curve includes the following parameters:
+infection. Priors are required for modeling and must be specified prior to
+running \code{run_serodynamics}. The antibody dynamic curve includes the
+following parameters:
 \itemize{
 \item y0 = baseline antibody concentration
-\item y1 = peak antibody concentration
+\item y1 = peak antibody concentration, equal to the baseline \code{y0} plus the
+increase above baseline. The model's population mean (\code{mu_hyp_param})
+is placed on \code{log(y1 - y0)}, the log of that increase, rather than on
+\code{log(y1)}.
 \item t1 = time to peak
-\item shape = shape parameter
+\item shape = shape parameter, estimated for power decay and fixed at 1
+for exponential decay
 \item alpha = decay rate
 }
 }
@@ -205,8 +246,13 @@ if (!is.element(runjags::findjags(), c("", NULL))) {
     nburn = 100, # Number of unrecorded samples before sampling begins
     nmc = 1000,
     niter = 2000, # Number of iterations
-    strat = "strat"
-  ) # Variable to be stratified
+    strat = "strat", # Variable to be stratified
+    mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
+    prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
+    omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
+    wishdf_param = 20,
+    prec_logy_hyp_param = c(4.0, 1.0)
+  ) 
 }
 }
 \author{

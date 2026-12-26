@@ -1,5 +1,6 @@
-dataset <- serodynamics::nepal_sees 
+dataset <- serodynamics::nepal_sees
 
+set.seed(42)
 nepal_sees_jags_output <- run_serodynamics(
   data = dataset, # The data set input
   file_mod = fs::path_package("serodynamics", "extdata/model.jags"),
@@ -9,7 +10,13 @@ nepal_sees_jags_output <- run_serodynamics(
   nmc = 500,
   niter = 1000, # Number of iterations
   strat = "bldculres", # Stratification
-  with_post = FALSE
+  mu_hyp_param = c(1.0, 7.0, 1.0, -4.0, -1.0),
+  prec_hyp_param = c(1.0, 0.0001, 1.0, 0.001, 1.0),
+  omega_param = c(1.0, 50.0, 1.0, 10.0, 1.0),
+  wishdf_param = 20,
+  prec_logy_hyp_param = c(4.0, 1.0),
+  with_post = FALSE,
+  with_pop_params = TRUE
 )
 
 # Filtering to keep only 2 subjects + newperson + all subjects with visit_num 5

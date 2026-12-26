@@ -11,6 +11,7 @@
 ^docs$
 ^pkgdown$
 ^\.github$
+^\.claude$
 ^LICENSE\.md$
 ^serodynamics\.Rcheck$
 ^serodynamics.*\.tar\.gz$

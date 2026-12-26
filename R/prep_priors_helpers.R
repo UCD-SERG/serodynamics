@@ -1,3 +1,36 @@
+#' Count the curve parameters that a decay type estimates
+#'
+#' @param decay_type Decay function: `"power"` or `"exponential"`
+#'
+#' @returns An [integer]: 5 for power decay (y0, y1, t1, alpha, shape),
+#'   or 4 for exponential decay, which fixes `shape`
+#' @keywords internal
+#' @noRd
+count_curve_params <- function(decay_type) {
+  if (decay_type == "power") 5L else 4L
+}
+
+#' Check that a prior has one value per curve parameter
+#'
+#' @param x Prior vector to check
+#' @param arg Name of the argument that `x` came from
+#' @param decay_type Decay function: `"power"` or `"exponential"`
+#'
+#' @returns NULL (throws error if the length is wrong)
+#' @keywords internal
+#' @noRd
+check_prior_length <- function(x, arg, decay_type) {
+  n_params <- count_curve_params(decay_type)
+  if (length(x) == n_params) {
+    return(invisible(NULL))
+  }
+  if (decay_type == "exponential") {
+    cli::cli_abort("Need to specify {n_params} priors for {.arg {arg}}
+                   when {.arg decay_type} = {.val exponential}")
+  }
+  cli::cli_abort("Need to specify {n_params} priors for {.arg {arg}}")
+}
+
 #' Validate prior parameters
 #'
 #' @param mu_hyp_param Prior mean parameters
@@ -5,6 +38,8 @@
 #' @param omega_param Wishart hyperprior parameters
 #' @param wishdf_param Wishart degrees of freedom
 #' @param prec_logy_hyp_param Log-scale precision parameters
+#' @param decay_type Decay function: `"power"` (5 curve parameters) or
+#'   `"exponential"` (4 curve parameters, without `shape`)
 #'
 #' @returns NULL (throws error if validation fails)
 #' @keywords internal
@@ -13,16 +48,12 @@ validate_prior_params <- function(mu_hyp_param,
                                   prec_hyp_param,
                                   omega_param,
                                   wishdf_param,
-                                  prec_logy_hyp_param) {
-  if (length(mu_hyp_param) != 5) {
-    cli::cli_abort("Need to specify 5 priors for {.arg mu_hyp_param}")
-  }
-  if (length(prec_hyp_param) != 5) {
-    cli::cli_abort("Need to specify 5 priors for {.arg prec_hyp_param}")
-  }
-  if (length(omega_param) != 5) {
-    cli::cli_abort("Need to specify 5 priors for {.arg omega_param}")
-  }
+                                  prec_logy_hyp_param,
+                                  decay_type = "power") {
+  n_params <- count_curve_params(decay_type)
+  check_prior_length(mu_hyp_param, "mu_hyp_param", decay_type)
+  check_prior_length(prec_hyp_param, "prec_hyp_param", decay_type)
+  check_prior_length(omega_param, "omega_param", decay_type)
   if (length(wishdf_param) != 1) {
     cli::cli_abort("Need to specify 1 prior for {.arg wishdf_param}")
   }
@@ -57,11 +88,11 @@ validate_prior_params <- function(mu_hyp_param,
     )
   }
   
-  # Wishart degrees of freedom must be >= number of parameters (5)
-  if (!is.finite(wishdf_param) || wishdf_param < 5) {
+  # Wishart degrees of freedom must be >= number of parameters
+  if (!is.finite(wishdf_param) || wishdf_param < n_params) {
     cli::cli_abort(
       paste(
-        "{.arg wishdf_param} must be >= 5",
+        "{.arg wishdf_param} must be >= {n_params}",
         "(number of parameters in the model)"
       )
     )
@@ -78,6 +109,8 @@ validate_prior_params <- function(mu_hyp_param,
 #' @param omega_param Wishart hyperprior parameters
 #' @param wishdf_param Wishart degrees of freedom
 #' @param prec_logy_hyp_param Log-scale precision parameters
+#' @param decay_type Decay function: `"power"` (5 curve parameters) or
+#'   `"exponential"` (4 curve parameters, without `shape`)
 #'
 #' @returns A list with initialized prior arrays
 #' @keywords internal
@@ -87,7 +120,8 @@ initialize_prior_arrays <- function(max_antigens,
                                     prec_hyp_param,
                                     omega_param,
                                     wishdf_param,
-                                    prec_logy_hyp_param) {
+                                    prec_logy_hyp_param,
+                                    decay_type = "power") {
   # Validate max_antigens is positive
   if (!is.numeric(max_antigens) || length(max_antigens) != 1 ||
         max_antigens < 1 || max_antigens != as.integer(max_antigens)) {
@@ -99,13 +133,15 @@ initialize_prior_arrays <- function(max_antigens,
     )
   }
   
-  n_params <- 5
+  n_params <- count_curve_params(decay_type)
   mu_hyp <- array(NA, dim = c(max_antigens, n_params))
   prec_hyp <- array(NA, dim = c(max_antigens, n_params, n_params))
   omega <- array(NA, dim = c(max_antigens, n_params, n_params))
   wishdf <- rep(NA, max_antigens)
   prec_logy_hyp <- array(NA, dim = c(max_antigens, 2))
   
+  # The parameters are log(c(y0, y1 - y0, t1, alpha, shape - 1)),
+  # without the last one for exponential decay
   # Use seq_len() to avoid 1:0 issue when max_antigens == 0
   for (k in seq_len(max_antigens)) {
     mu_hyp[k, ] <- mu_hyp_param

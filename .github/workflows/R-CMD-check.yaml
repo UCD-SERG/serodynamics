@@ -1,7 +1,5 @@
 # Workflow derived from https://github.com/r-lib/actions/tree/v2/examples
 # Need help debugging build failures? Start at https://github.com/r-lib/actions#where-to-find-help
-# GOT THE JAGS INSTALL FROM:
-# https://github.com/lindeloev/mcp/blob/e5b1370879d5be8b45240d86276d9f99bcff4918/.github/workflows/check-standard.yaml
 on:
   push:
     branches: [main, master]
@@ -24,34 +22,17 @@ jobs:
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,   r: 'release'}
           - {os: ubuntu-latest,   r: 'oldrel-1'}
+          # Oldest R that DESCRIPTION allows, with the newest CRAN packages (#315)
+          - {os: ubuntu-latest,   r: '4.3'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
 
     steps:
-      - name: Install JAGS (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          curl.exe -o wjags.exe -L0 -k --url https://downloads.sourceforge.net/project/mcmc-jags/JAGS/4.x/Windows/JAGS-4.3.1.exe
-          wjags.exe /S
-          del wjags.exe
-        shell: cmd
-      
-      # from https://github.com/ku-awdc/runjags/issues/2:
-      - name: Install JAGS (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          sudo curl --location https://sourceforge.net/projects/mcmc-jags/files/JAGS/4.x/Mac%20OS%20X/JAGS-4.3.1.pkg -o /usr/local/JAGS-4.3.1.pkg
-          sudo installer -pkg /usr/local/JAGS-4.3.1.pkg -target /usr/local/bin/
-
-      - name: Install JAGS (Ubuntu)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y jags
-          
       - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-jags
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -66,28 +47,20 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: test, check
       
-      - name: "install JAGS R packages"
+      # Ubuntu runners ship JAGS 4, so we build JAGS 5. macOS has a JAGS 5 installer, but its rjags binary may still target JAGS 4.
+      - name: Install a JAGS 5-compatible rjags on macOS
+        if: runner.os == 'macOS'
         run: |
-          if (Sys.info()[["sysname"]] == "Windows") {
-            install.packages("coda",
-                      repos = "https://cloud.r-project.org",
-                      type = "source",
-                      verbose = TRUE)
-            install.packages("runjags",
-                      repos = "https://cloud.r-project.org",
-                      type = "source",
-                      verbose = TRUE)
+          if (utils::packageVersion("rjags") < "5.0") {
+            install.packages("rjags", repos = "https://cran.r-project.org",
+                             type = "source")
           }
-          
-          install.packages("rjags",
-                    repos = "https://cloud.r-project.org",
-                    type = "source",
-                    verbose = TRUE)
-          
-          library(rjags)
-          library(runjags)
-          withr::local_options(warn = 2)
-          runjags::findjags()
+        shell: Rscript {0}
+
+      - name: Verify JAGS installation
+        run: |
+          print(rjags::jags.version())
+          stopifnot(rjags::jags.version() >= "5.0.0")
           runjags::testjags()
         shell: Rscript {0}
   

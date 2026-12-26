@@ -10,7 +10,7 @@ The package supports two Bayesian modeling backends:
 
 - **Type**: R package (statistical modeling)
 - **Size**: ~121MB, ~209 files, ~76 R source files, ~1,664 lines of R code
-- **Language**: R (>= 4.1.0)
+- **Language**: R (>= 4.3.0)
 - **Key Dependencies**: runjags, rjags, JAGS 4.3.1, serocalculator, ggmcmc, dplyr, ggplot2
 - **Optional Dependencies**: cmdstanr (for Stan support)
 - **Lifecycle**: Experimental (under active development)
@@ -44,8 +44,8 @@ The repository includes a **`.github/workflows/copilot-setup-steps.yml`** workfl
 The copilot-setup-steps.yml workflow:
 
 1. **Installs system dependencies**: All required Ubuntu packages for R package development (libcurl, libssl, libxml2, graphics libraries, etc.)
-2. **Installs JAGS 4.3.1**: The required Bayesian MCMC system library
-3. **Sets up R (>= 4.1.0)**: Installs the R release version that meets the package's minimum requirement
+2. **Installs JAGS 5**: The required Bayesian MCMC system library, through `.github/actions/setup-jags`
+3. **Sets up R (>= 4.3.0)**: Installs the R release version that meets the package's minimum requirement
 4. **Installs R package dependencies**: All Imports, Suggests, and development dependencies from DESCRIPTION
 5. **Verifies installation**: Runs comprehensive checks to ensure JAGS and R are properly configured
 
@@ -62,7 +62,7 @@ The workflow runs in the following scenarios:
 The copilot-setup-steps.yml workflow complements but does not replace the CI workflows:
 
 - **Purpose**: Configures the Copilot agent's environment for development work, not for CI testing
-- **Scope**: Runs on ubuntu-latest only, while CI workflows test on multiple platforms (Ubuntu, macOS, Windows) and R versions (release, devel, oldrel-1)
+- **Scope**: Runs on ubuntu-latest only, while CI workflows test on multiple platforms (Ubuntu, macOS, Windows) and R versions (release, devel, oldrel-1, and 4.3, the oldest supported version)
 - **Alignment**: Uses the same JAGS installation and R setup approach as the R-CMD-check.yaml workflow, ensuring consistency
 - **Timeout**: Limited to 55 minutes (Copilot maximum is 59 minutes)
 
@@ -71,7 +71,7 @@ The copilot-setup-steps.yml workflow complements but does not replace the CI wor
 The workflow includes detailed verification logging:
 
 - **JAGS verification**: Checks system JAGS command availability, R interface package versions (rjags, runjags), and runs `runjags::testjags()`
-- **R version check**: Ensures R >= 4.1.0 requirement is met
+- **R version check**: Ensures R >= 4.3.0 requirement is met
 - **Package verification**: Lists key installed packages (devtools, rjags, runjags, rcmdcheck, lintr, spelling, testthat)
 
 #### Customization
@@ -107,7 +107,7 @@ See `.devcontainer/README.md` for detailed documentation.
 To use Docker:
 
 ```bash
-# Pull the rocker/verse image (includes R >= 4.1.0, tidyverse, devtools, and more)
+# Pull the rocker/verse image (includes R >= 4.3.0, tidyverse, devtools, and more)
 docker pull rocker/verse:latest
 
 # Run container with repository mounted
@@ -139,9 +139,9 @@ If the devcontainer or Docker is not available or you prefer a native installati
 
 **ALWAYS install R and all development dependencies when starting work on a pull request.** This ensures you avoid issues caused by missing dependencies or environment misconfiguration during the development process.
 
-#### Installing R (>= 4.1.0)
+#### Installing R (>= 4.3.0)
 
-The package requires R version 4.1.0 or higher. Install R for your platform:
+The package requires R version 4.3.0 or higher. Install R for your platform:
 
 - **Ubuntu/Linux**: 
   ```bash
@@ -260,10 +260,26 @@ docker exec serodynamics-dev R -e 'runjags::testjags()'
 - **macOS**: Download from https://sourceforge.net/projects/mcmc-jags/files/JAGS/4.x/Mac%20OS%20X/JAGS-4.3.1.pkg
 - **Windows**: Download from https://sourceforge.net/project/mcmc-jags/JAGS/4.x/Windows/JAGS-4.3.1.exe
 
-After installing JAGS, install the R interface:
-```r
-install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
-```
+After installing JAGS, install the R interface. Which form to use depends on
+the platform, matching what `.github/workflows/R-CMD-check.yaml` and
+`.github/workflows/test-coverage.yaml` do (see #308):
+
+- **macOS/Linux**: build from source, so that `rjags` links against the JAGS
+  library you just installed.
+
+  ```r
+  install.packages("rjags", repos = "https://cloud.r-project.org", type = "source")
+  ```
+
+- **Windows**: install the binary, which is the default. Building from source
+  on Windows requires a matching Rtools toolchain and is not what CI does.
+
+  ```r
+  install.packages("rjags", repos = "https://cloud.r-project.org")
+  ```
+
+The Docker snippet above uses `type = "source"` unconditionally because that
+container is Linux.
 
 Verify installation with:
 ```r
@@ -386,7 +402,7 @@ Custom words are in `inst/WORDLIST`.
 
 The following workflows run on every PR. **All must pass** for merge:
 
-1. **R-CMD-check.yaml**: Runs R CMD check on Ubuntu (release, devel, oldrel-1), macOS (release), and Windows (release). Installs JAGS on all platforms. Fails on any NOTE. Build args include `--no-manual` and `--compact-vignettes=gs+qpdf`. (~10-15 min)
+1. **R-CMD-check.yaml**: Runs R CMD check on Ubuntu (release, devel, oldrel-1, and 4.3, the oldest supported version), macOS (release), and Windows (release). Installs JAGS on all platforms. Fails on any NOTE. Build args include `--no-manual` and `--compact-vignettes=gs+qpdf`. (~10-15 min)
 
 2. **lint-changed-files.yaml**: Lints only files changed in the PR using lintr with custom `.lintr.R` config. Fails if `LINTR_ERROR_ON_LINT=true` and lints found. (~2-3 min)
 
@@ -632,7 +648,7 @@ rmarkdown::render("README.Rmd") # Update README
 
 These instructions have been validated against the actual repository structure, workflows, and configuration files. When making changes:
 
-1. **ALWAYS** install R (>= 4.1.0) and all development dependencies when starting work on a PR
+1. **ALWAYS** install R (>= 4.3.0) and all development dependencies when starting work on a PR
 2. **ALWAYS** ensure JAGS is installed before any build/test operations
 3. **ALWAYS** establish value-based unit tests (snapshot or explicit value tests) BEFORE modifying functions
 4. **ALWAYS** write tidy, clean, and well-organized code
