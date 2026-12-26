@@ -56,10 +56,12 @@ iterations <- attr(fitted_model, "nIterations")
 c(chains = chains, iterations = iterations)
 ```
 
-By default, each of these functions returns one plot per antigen-isotype and
-stratum, as a nested list.
-The examples below ask for a single combination, which returns the plot
-itself.
+By default, each of these functions covers every antigen-isotype and stratum
+in the fit.
+The examples below ask for a single combination.
+`plot_trace()`, `plot_rhat()` and `plot_ess()` then return the plot itself;
+`plot_density()` always returns a nested list indexed by stratum and then
+antigen-isotype, so the example below indexes into it.
 
 This example model is a short demonstration run, and its own diagnostics do
 not all pass: three of its five curve parameters have an Rhat just under the
@@ -124,17 +126,21 @@ shows as offset bands.
 ```{r}
 #| label: density
 #| fig-height: 4
-plot_density(
+density_plots <- plot_density(
   fitted_model,
   iso = "HlyE_IgA",
   param = "alpha",
   strat = "typhi"
 )
+density_plots[["typhi"]][["HlyE_IgA"]]
 ```
 
-The values are shown on the log scale, which is also the scale the model
-samples the curve parameters on, so a density that is skewed here is skewed
-in the sampler's own coordinates.
+The values are shown on the log scale, which for `y0`, `t1` and `alpha` is
+also the scale the model samples on, so a density that is skewed here is
+skewed in the sampler's own coordinates.
+Two parameters differ: the model samples `log(y1 - y0)`, the rise above
+baseline, rather than `log(y1)`, and `log(shape - 1)` rather than
+`log(shape)`.
 
 ## Rhat
 
@@ -170,9 +176,14 @@ In the figure above, `t1` and `y1` are comfortably converged while `alpha`,
 run that needed more iterations looks like.
 
 An Rhat that fails for one parameter and one isotype, and passes everywhere
-else, usually points at that parameter rather than at the sampler: `shape`
-and `alpha` trade off against each other in the decay phase, so a weakly
-identified pair can mix slowly while the rest of the model is fine.
+else, often points at that parameter rather than at the sampler.
+`alpha` and `shape` both enter the recovery phase through the same solution,
+`y(t)^(1 - r) = y1^(1 - r) - (1 - r) * alpha * (t - t1)`, so over a short
+follow-up window more than one pair of values can describe the observed decay
+about equally well.
+Where that happens the pair can mix slowly while the rest of the model is
+fine, but the diagnostics cannot tell that apart from a sampler problem on
+their own.
 
 ## Effective sample size
 
