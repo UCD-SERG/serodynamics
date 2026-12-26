@@ -29,10 +29,11 @@
 
 ## Internal
 
-* `run_serodynamics()` is now decomposed into internal subfunctions: one
-  fits a single stratum, one postprocesses that fit's `runjags` output, and one
-  attaches the `sr_model` attributes. The function body is 72 lines instead of
-  158, and the returned object is unchanged (#94, #106).
+* `run_serodynamics()` is now decomposed into five internal subfunctions: one
+  subsets a stratum, one fits a single stratum, one postprocesses that fit's
+  `runjags` output, one splits off the population parameters, and one attaches
+  the `sr_model` attributes. The function body is 72 lines instead of 158, and
+  the returned object is unchanged (#94, #106).
 
 * Added R 4.3, the oldest supported version, to the `R-CMD-check` workflow,
   and a test that adds ggplot2 layers to the `ggmcmc` plots on every supported
