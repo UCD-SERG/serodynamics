@@ -42,7 +42,7 @@ Imports:
     runjags,
     scales,
     serocalculator (>= 1.4.1),
-    snapr,
+    snapr (>= 0.1.0),
     stats,
     tibble,
     tidyr,
