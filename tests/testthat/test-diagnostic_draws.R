@@ -83,14 +83,64 @@ test_that(
 )
 
 test_that(
+  desc = "the population diagnostics are computed from the `mu.par` draws",
+  code = {
+    # The labels alone would still pass if predictive draws were plotted under
+    # population labels, so the statistics themselves are compared against
+    # `ggmcmc` run on the stored attribute, independently of the plotting path.
+    model <- serodynamics::nepal_sees_jags_output |>
+      suppressWarnings()
+    population_draws <- attr(model, "population_params") |>
+      dplyr::filter(
+        .data$Population_Parameter == "mu.par",
+        .data$Iso_type == "HlyE_IgA",
+        .data$Stratification == "typhi"
+      ) |>
+      dplyr::select("Iteration", "Chain", "Parameter", "value")
+
+    parameters <- dplyr::n_distinct(population_draws$Parameter)
+    attr(population_draws, "nChains") <- attr(model, "nChains")
+    attr(population_draws, "nParameters") <- parameters
+    attr(population_draws, "nIterations") <- attr(model, "nIterations")
+    attr(population_draws, "nBurnin") <- attr(model, "nBurnin")
+    attr(population_draws, "nThin") <- attr(model, "nThin")
+
+    expected_rhat_plot <- ggmcmc::ggs_Rhat(population_draws)
+    expected_ess_plot <- ggmcmc::ggs_effective(population_draws)
+    expected_rhat <- expected_rhat_plot$data
+    expected_ess <- expected_ess_plot$data
+
+    population_args <- list(
+      data = model,
+      iso = "HlyE_IgA",
+      strat = "typhi",
+      param_source = "population"
+    )
+    rhat_plot <- do.call(plot_rhat, population_args)
+    ess_plot <- do.call(plot_ess, population_args)
+    plotted_rhat <- dplyr::arrange(rhat_plot$data, .data$Parameter)
+    plotted_ess <- dplyr::arrange(ess_plot$data, .data$Parameter)
+    expected_rhat <- dplyr::arrange(expected_rhat, .data$Parameter)
+    expected_ess <- dplyr::arrange(expected_ess, .data$Parameter)
+
+    expect_equal(plotted_rhat, expected_rhat, ignore_attr = TRUE)
+    expect_equal(plotted_ess, expected_ess, ignore_attr = TRUE)
+  }
+)
+
+test_that(
   desc = "a model fitted without population parameters says so",
   code = {
     model <- serodynamics::nepal_sees_jags_output |>
       suppressWarnings()
     attr(model, "population_params") <- NULL
 
+    # The class alone matches any `cli_abort()`, so the message is pinned too.
     plot_trace(model, param_source = "population") |>
-      expect_error(class = "rlang_error")
+      expect_error(
+        regexp = "does not have a population_params attribute",
+        class = "rlang_error"
+      )
   }
 )
 
@@ -101,7 +151,10 @@ test_that(
       suppressWarnings()
 
     plot_density(model, param_source = "hyperparameters") |>
-      expect_error(class = "rlang_error")
+      expect_error(
+        regexp = "must be one of",
+        class = "rlang_error"
+      )
   }
 )
 
