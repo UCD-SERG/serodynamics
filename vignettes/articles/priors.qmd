@@ -53,6 +53,10 @@ most prior-setting mistakes:
 - `shape` cannot be 1 or less, because coordinate 5 is `log(shape - 1)`.
   The exponential-decay model is the case `shape = 1`, which is a different
   model file rather than a prior.
+  Fitting it with `run_serodynamics(decay_type = "exponential")` drops that
+  coordinate, so `mu_hyp_param`, `prec_hyp_param` and `omega_param` take four
+  values rather than five, covering `y0`, `y1 - y0`, `t1` and `alpha` in that
+  order.
 - Every prior mean is a log, so it is a prior on the **median** of a
   lognormal, not on its mean.
 
@@ -186,8 +190,15 @@ and lets the curve pass near rather than through each point.
 ## Choosing values from your own data
 
 The parameters are concentrations and times, so the data themselves bound
-most of the choices. Reading the baseline and the peak off the observed
-series gives a defensible starting point:
+most of the choices.
+Reading the baseline and the peak off the observed series is a rough
+heuristic rather than an estimate, for a reason worth stating first: `y0` is
+the concentration before infection, and a study enrolling people at fever
+onset never measures it.
+Of this assay's 459 observations only one is at or before day 0, and the 53
+within the first week are already on the way up, so their median is a ceiling
+on the baseline rather than a reading of it.
+Taken that way the numbers still bound the choice:
 
 ```{r}
 #| label: from-data
@@ -202,31 +213,44 @@ peak <- observed |>
   dplyr::summarize(peak = max(.data$result), .by = id) |>
   dplyr::pull("peak")
 
+# The rise is also summarized per person, since a difference of medians is
+# not a median of differences.
+rises <- observed |>
+  dplyr::summarize(
+    rise = max(.data$result) - min(.data$result),
+    .by = id
+  ) |>
+  dplyr::pull("rise")
+
 c(
-  median_baseline = round(median(baseline), 2),
-  log_median_baseline = round(log(median(baseline)), 2),
+  median_early = round(median(baseline), 2),
+  log_median_early = round(log(median(baseline)), 2),
   median_peak = round(median(peak), 2),
-  log_median_rise = round(log(median(peak) - median(baseline)), 2)
+  log_rise_of_medians = round(log(median(peak) - median(baseline)), 2),
+  log_median_rise = round(log(median(rises)), 2)
 )
 ```
 
-Neither of those lands where the example prior puts it.
-The observed baseline has a log median of 2.95, about two prior standard
-deviations above the prior mean of 1.0, and the observed rise has a log
-median of 3.10 against a prior mean of 7.0.
+Neither lands where the example prior puts it.
+The earliest observations have a log median of 2.95, about two prior standard
+deviations above the prior mean of 1.0 on `log(y0)`, and since that is a
+ceiling the true baseline sits somewhere below it and still well above 1.0.
+The rise is 3.10 on the difference of medians and 2.76 on the median of each
+person's own rise, against a prior mean of 7.0.
 The second disagreement does not matter, because the precision on that
 coordinate is 0.0001 and the prior is flat enough to be overruled by the
 first observation; the first one does, because the precision on `log(y0)` is
 1.0, which is a prior standard deviation of one log unit.
-A prior like this one is pulling the baseline down, and for data such as
-these a prior mean nearer 3.0 would be the honest statement of what is
-already known.
+So a prior like this one is pulling the baseline down, and a prior mean
+between 1.0 and 2.95 would sit better with what these data show.
 This is the kind of check worth running before a fit rather than after it.
 
 For `t1`, the days to peak, the usable information is in the sampling design:
 a study whose first follow-up visit is at day 7 cannot distinguish a peak at
-day 2 from one at day 4, so a prior mean of `log(3)` with a log-scale
-standard deviation of 1 is about as sharp as the data can support.
+day 2 from one at day 4.
+A prior mean of `log(3)` with a log-scale standard deviation of 1 covers
+roughly one to eight days, which spans the range such a design can speak to;
+how sharp to make it is a judgment call rather than something the data decide.
 
 For `alpha` and `shape`, published fits for the same assay are usually a
 better source than the data at hand, because the decay phase is where these
@@ -276,9 +300,13 @@ str(priors, max.level = 1)
 - Chains that mix well for every parameter except one, with that one pinned
   to a narrow band, point at a precision in `prec_hyp_param` that is too
   high for the coordinate.
-- An Rhat that fails for `alpha` and `shape` together usually means the decay
-  phase is weakly identified, which `wishdf_param` can make worse by holding
-  individuals close to a population mean the data do not support.
+- An Rhat that fails for `alpha` and `shape` together is consistent with a
+  weakly identified decay phase, since both parameters enter the recovery
+  phase through the same solution and a short follow-up window can leave more
+  than one pair describing it about equally well.
+  A large `wishdf_param` holds each individual's parameters closer to the
+  population mean, so it is worth varying when that happens, though the
+  diagnostics cannot say on their own which of the two is at fault.
 
 ## Session info
 
