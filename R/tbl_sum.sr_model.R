@@ -14,7 +14,7 @@
 #'  attributes ([run_serodynamics()]'s `with_post` and `with_pop_params`, among
 #'  others) are attached.
 #'
-#'  Two of those counts leave out a value that is an artefact of the fit rather
+#'  Two of those counts leave out a value that is an artifact of the fit rather
 #'  than a feature of the study. The subjects line omits `"newperson"`, the
 #'  predictive distribution for a subject with no observed data, and the strata
 #'  line omits `prep_strat_list()`'s `"None"`.
@@ -194,7 +194,7 @@ sr_model_scalar <- function(value) {
 
 # The distinct values of one column, truncated so that a model with hundreds of
 # subjects does not print hundreds of IDs. `exclude` drops a pseudo-value that
-# is an artefact of how the model was fitted rather than one of the things the
+# is an artifact of how the model was fitted rather than one of the things the
 # line counts.
 sr_model_values <- function(x, column, max_shown = 5, exclude = character()) {
   columns <- names(x)

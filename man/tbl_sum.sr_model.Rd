@@ -30,7 +30,7 @@ subjects, and strata present; the decay function; and which of the optional
 attributes (\code{\link[=run_serodynamics]{run_serodynamics()}}'s \code{with_post} and \code{with_pop_params}, among
 others) are attached.
 
-Two of those counts leave out a value that is an artefact of the fit rather
+Two of those counts leave out a value that is an artifact of the fit rather
 than a feature of the study. The subjects line omits \code{"newperson"}, the
 predictive distribution for a subject with no observed data, and the strata
 line omits \code{prep_strat_list()}'s \code{"None"}.
